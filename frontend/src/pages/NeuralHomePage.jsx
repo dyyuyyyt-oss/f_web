@@ -30,11 +30,11 @@ export default function NeuralHomePage() {
 
   return (
     <div className="ops-root">
-      <iframe ref={box} className="ops-frame" src={entry} title="haloflux" scrolling="no" />
+      <iframe ref={box} className="ops-frame" src={entry} title="HALOFLUX" aria-hidden="true" tabIndex={-1} scrolling="no" />
 
       <div className="ops-veil" />
 
-      <nav className="ops-rail">
+      <nav className="ops-rail" aria-label="功能导航">
         {MENU.filter((m) => !m.admin || user?.role === 'admin').map((m) => (
           <button key={m.k} className="ops-btn" onClick={() => nav(m.p)}>
             <span className="ops-bl">{m.l}</span>

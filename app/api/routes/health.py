@@ -62,3 +62,28 @@ def health_check():
 )
 def liveness_check():
     return {"ok": True}
+
+
+@router.get("/_diag/db")
+def diag_db():
+    """只读诊断：返回数据库连接串的 host（不含密码）。"""
+    from app.core.config import settings
+    from urllib.parse import urlparse
+    raw = getattr(settings, "database_url", "") or ""
+    try:
+        u = urlparse(raw.replace("postgresql+psycopg2", "postgresql"))
+        host = u.hostname or ""
+        user = u.username or ""
+    except Exception:
+        host, user = "", ""
+    import socket
+    v4 = v6 = []
+    try:
+        v4 = sorted({x[4][0] for x in socket.getaddrinfo(host, 5432, socket.AF_INET)})
+    except Exception as exc:
+        v4 = ["ERR:" + str(exc)[:40]]
+    try:
+        v6 = sorted({x[4][0] for x in socket.getaddrinfo(host, 5432, socket.AF_INET6)})
+    except Exception as exc:
+        v6 = ["ERR:" + str(exc)[:40]]
+    return {"host": host, "ipv4": v4[:3], "ipv6": v6[:2], "has_pooler": "-pooler" in host}
