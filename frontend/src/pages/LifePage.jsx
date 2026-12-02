@@ -25,6 +25,11 @@ export default function LifePage() {
   const [memoryHistory, setMemoryHistory] = useState(false)
   const [memoryLayout, setMemoryLayout] = useState('stars')
   const [selectedMemory, setSelectedMemory] = useState(null)
+  const [memoryRefresh, setMemoryRefresh] = useState(0)
+  const [memoryEdit, setMemoryEdit] = useState('')
+  const [memoryRevisions, setMemoryRevisions] = useState([])
+  const [memoryError, setMemoryError] = useState('')
+  const [memoryBusy, setMemoryBusy] = useState(false)
   const [say, setSay] = useState('…')
   const [msgs, setMsgs] = useState([])
   const [historyCursor, setHistoryCursor] = useState(null)
@@ -179,7 +184,56 @@ export default function LifePage() {
     })()
     }, 250)
     return () => { alive = false; clearTimeout(timer) }
-  }, [memoryQuery, memoryKind, memoryHistory])
+  }, [memoryQuery, memoryKind, memoryHistory, memoryRefresh])
+
+  useEffect(() => {
+    if (!selectedMemory) return
+    setMemoryEdit(selectedMemory.text || '')
+    setMemoryError('')
+    let alive = true
+    authFetch(`/api/life/memory/${Number(String(selectedMemory.id).replace(/^e/, ''))}/revisions`)
+      .then((response) => response.ok ? response.json() : { items: [] })
+      .then((data) => { if (alive) setMemoryRevisions(data.items || []) })
+      .catch(() => { if (alive) setMemoryRevisions([]) })
+    return () => { alive = false }
+  }, [selectedMemory?.id, memoryRefresh])
+
+  const updateMemory = async (changes) => {
+    if (!selectedMemory || memoryBusy) return
+    setMemoryBusy(true)
+    setMemoryError('')
+    try {
+      const id = Number(String(selectedMemory.id).replace(/^e/, ''))
+      const response = await authFetch(`/api/life/memory/${id}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.detail || '保存失败')
+      setSelectedMemory((current) => current?.id === selectedMemory.id ? { ...current, ...data.item } : current)
+      setMemoryEdit(data.item.text || '')
+      if (data.item.archived) setMemoryHistory(true)
+      setMemoryRefresh((current) => current + 1)
+    } catch (error) { setMemoryError(error.message || '保存失败，请重试') }
+    finally { setMemoryBusy(false) }
+  }
+
+  const undoMemory = async () => {
+    if (!selectedMemory || memoryBusy) return
+    setMemoryBusy(true)
+    setMemoryError('')
+    try {
+      const id = Number(String(selectedMemory.id).replace(/^e/, ''))
+      const response = await authFetch(`/api/life/memory/${id}/undo`, { method: 'POST' })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.detail || '撤销失败')
+      setSelectedMemory((current) => current?.id === selectedMemory.id ? { ...current, ...data.item } : current)
+      setMemoryEdit(data.item.text || '')
+      setMemoryRefresh((current) => current + 1)
+      const revisionsResponse = await authFetch(`/api/life/memory/${id}/revisions`)
+      if (revisionsResponse.ok) setMemoryRevisions((await revisionsResponse.json()).items || [])
+    } catch (error) { setMemoryError(error.message || '撤销失败，请重试') }
+    finally { setMemoryBusy(false) }
+  }
 
   /* ---------------- 星图 ---------------- */
   useEffect(() => {
@@ -636,9 +690,27 @@ export default function LifePage() {
             <article className="life-memory-detail">
               <button className="life-memory-close" aria-label="关闭记忆详情" onClick={() => setSelectedMemory(null)}>×</button>
               <strong>{MEMORY_KINDS.find(([value]) => value === selectedMemory.kind)?.[1] || selectedMemory.kind}</strong>
-              <p>{selectedMemory.text}</p>
-              <small>重要性 {Math.round((selectedMemory.importance || 0) * 100)}% · 来源未关联 · {new Date((selectedMemory.created_at || 0) * 1000).toLocaleString('zh-CN')}</small>
+              <textarea aria-label="编辑记忆内容" maxLength={800} value={memoryEdit} onChange={(event) => setMemoryEdit(event.target.value)} />
+              <small>{(selectedMemory.importance || 0) >= 0.7 ? '已置顶 · ' : ''}重要性 {Math.round((selectedMemory.importance || 0) * 100)}% · 来源未关联 · {new Date((selectedMemory.created_at || 0) * 1000).toLocaleString('zh-CN')}</small>
               {selectedMemory.archived || selectedMemory.superseded_by ? <small>已归档或被后续条目取代，原文保留</small> : null}
+              <div className="life-memory-actions">
+                <button disabled={memoryBusy || memoryEdit.trim() === selectedMemory.text} onClick={() => updateMemory({ text: memoryEdit })}>保存内容</button>
+                <button disabled={memoryBusy} onClick={() => updateMemory({ importance: (selectedMemory.importance || 0) >= 0.7 ? 0.6 : 0.8 })}>
+                  {(selectedMemory.importance || 0) >= 0.7 ? '取消置顶' : '置顶'}
+                </button>
+                <button disabled={memoryBusy} onClick={() => updateMemory({ archived: !selectedMemory.archived })}>
+                  {selectedMemory.archived ? '恢复记忆' : '归档'}
+                </button>
+                <button disabled={memoryBusy || !memoryRevisions.some((item) => item.action !== 'undo' && !item.undone)} onClick={undoMemory}>撤销最近修改</button>
+              </div>
+              {memoryError && <small className="life-memory-error" role="alert">{memoryError}</small>}
+              {memoryRevisions.length > 0 && <details className="life-memory-revisions">
+                <summary>修改记录（{memoryRevisions.length}）</summary>
+                {memoryRevisions.map((item) => <div key={item.id}>
+                  <small>{item.action === 'undo' ? '撤销操作' : item.undone ? '已撤销' : '修改前'} · {new Date((item.created_at || 0) * 1000).toLocaleString('zh-CN')}</small>
+                  <p>{item.text}</p>
+                </div>)}
+              </details>}
             </article>
           )}
           <div className="life-stats">

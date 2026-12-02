@@ -140,3 +140,32 @@ def test_memory_graph_uses_episode_and_edge_records():
     finally:
         db.close()
         engine.dispose()
+
+
+def test_memory_edit_archive_history_and_undo():
+    engine, db = _db()
+    try:
+        life._mem_tables(db)
+        db.execute(text(
+            "INSERT INTO pet_episodes(kind, text, importance, created_at, archived) "
+            "VALUES('fact', '原记忆', 0.6, 1760000000, 0)"
+        ))
+        db.commit()
+
+        edited = life.mem_update(1, life.MemUpdate(text="修订后的记忆", importance=0.8), None, db)
+        archived = life.mem_update(1, life.MemUpdate(archived=True), None, db)
+        history = life.mem_revisions(1, None, db)
+        restored = life.mem_undo(1, None, db)
+
+        assert edited["item"]["text"] == "修订后的记忆"
+        assert edited["item"]["importance"] == 0.8
+        assert archived["item"]["archived"] is True
+        assert len(history["items"]) == 2
+        assert restored["item"]["archived"] is False
+        assert restored["item"]["text"] == "修订后的记忆"
+        assert restored["item"]["importance"] == 0.8
+        remaining = life.mem_revisions(1, None, db)
+        assert any(item["action"] == "undo" for item in remaining["items"])
+    finally:
+        db.close()
+        engine.dispose()

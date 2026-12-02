@@ -45,10 +45,20 @@
 .life-memory-list button small{font-size:10px;color:#e3c486}
 .life-memory-list p{padding:12px;text-align:center;color:var(--life-dim);font-size:11px}
 .life-memory-detail{position:absolute;z-index:5;left:14px;right:14px;bottom:62px;padding:13px 38px 12px 14px;
-  border:1px solid rgba(94,200,242,.3);border-radius:13px;background:rgba(4,10,23,.96);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+  max-height:58%;overflow:auto;border:1px solid rgba(94,200,242,.3);border-radius:13px;background:rgba(4,10,23,.96);box-shadow:0 12px 30px rgba(0,0,0,.35)}
 .life-memory-detail strong{font-size:11px;color:#8edcff}
+.life-memory-detail textarea{display:block;width:100%;min-height:68px;max-height:160px;resize:vertical;margin:6px 0;padding:8px;border:1px solid var(--life-line);
+  border-radius:8px;background:rgba(12,20,38,.9);color:#e9eefc;font-family:inherit;font-size:13px;line-height:1.5;outline:none}
 .life-memory-detail p{margin:6px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .life-memory-detail small{display:block;margin-top:3px;color:#9fb0cc;font-size:10px}
+.life-memory-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.life-memory-actions button{padding:5px 8px;border:1px solid var(--life-line);border-radius:7px;background:rgba(16,24,44,.9);color:#cfe0ff;font-size:10px;cursor:pointer}
+.life-memory-actions button:disabled{opacity:.45;cursor:not-allowed}
+.life-memory-error{color:#ffb4aa!important}
+.life-memory-revisions{margin-top:7px;color:#b9c9e5}
+.life-memory-revisions summary{font-size:10px;cursor:pointer}
+.life-memory-revisions>div{padding:5px 0;border-top:1px solid var(--life-line)}
+.life-memory-revisions p{font-size:11px}
 .life-memory-close{position:absolute;right:9px;top:7px;width:28px;height:28px;border:0;background:none;color:#cfe0ff;font-size:22px}
 
 /* 健康 */

@@ -969,7 +969,33 @@ def _mem_tables(db: Session) -> None:
         "CREATE TABLE IF NOT EXISTS pet_edges (a VARCHAR(32), b VARCHAR(32), w DOUBLE PRECISION,"
         "rel VARCHAR(24), at DOUBLE PRECISION)"
     ))
+    db.execute(text(
+        "CREATE TABLE IF NOT EXISTS pet_episode_revisions ("
+        f"id {idcol}, episode_id BIGINT, text TEXT, importance REAL, archived INTEGER, "
+        "action VARCHAR(16), created_at DOUBLE PRECISION, undone INTEGER DEFAULT 0)"
+    ))
     db.commit()
+
+
+def _mem_revision(db: Session, episode_id: int, row, action: str) -> None:
+    db.execute(text(
+        "INSERT INTO pet_episode_revisions(episode_id, text, importance, archived, action, created_at, undone) "
+        "VALUES(:id, :text, :importance, :archived, :action, :created, 0)"
+    ), {"id": episode_id, "text": row[0], "importance": row[1], "archived": row[2],
+        "action": action, "created": time.time()})
+
+
+def _mem_refresh_embedding(db: Session, episode_id: int, content: str) -> None:
+    try:
+        _ensure_vec_col(db)
+        key, base, model = _embed_cfg(db)
+        vector = _embed([content[:400]], key, base, model) if key else []
+        db.execute(text("UPDATE pet_episodes SET vec=:vec WHERE id=:id"), {
+            "id": episode_id, "vec": json.dumps(vector[0]) if vector else "",
+        })
+        db.commit()
+    except Exception:
+        db.rollback()
 
 
 def _mem_write(db: Session, content: str, kind: str, importance: float) -> dict:
@@ -1121,6 +1147,92 @@ class MemIn(BaseModel):
     text: str
     kind: str = "fact"
     importance: float = 0.6
+
+
+class MemUpdate(BaseModel):
+    text: str | None = None
+    importance: float | None = None
+    archived: bool | None = None
+
+
+@router.patch("/life/memory/{episode_id}", summary="记忆库 · 编辑、置顶或归档")
+def mem_update(episode_id: int, payload: MemUpdate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    ensure_tables(db)
+    _mem_tables(db)
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=422, detail="请至少提供一项修改")
+    if "text" in changes:
+        changes["text"] = (changes["text"] or "").strip()
+        if not changes["text"] or len(changes["text"]) > 800:
+            raise HTTPException(status_code=422, detail="记忆内容需为 1 到 800 个字符")
+    if "importance" in changes:
+        if changes["importance"] is None or not 0 <= changes["importance"] <= 1:
+            raise HTTPException(status_code=422, detail="重要性需在 0 到 1 之间")
+    row = db.execute(text(
+        "SELECT text, importance, archived FROM pet_episodes WHERE id=:id"
+    ), {"id": episode_id}).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="没有找到这条记忆")
+    _mem_revision(db, episode_id, row, "edit")
+    fields = []
+    params = {"id": episode_id}
+    for name, value in changes.items():
+        fields.append(f"{name}=:{name}")
+        params[name] = int(value) if name == "archived" else value
+    db.execute(text("UPDATE pet_episodes SET " + ", ".join(fields) + " WHERE id=:id"), params)
+    db.commit()
+    if "text" in changes:
+        _mem_refresh_embedding(db, episode_id, changes["text"])
+    updated = db.execute(text(
+        "SELECT id, kind, text, importance, archived, superseded_by, created_at FROM pet_episodes WHERE id=:id"
+    ), {"id": episode_id}).fetchone()
+    return {"ok": True, "item": {"id": updated[0], "kind": updated[1], "text": updated[2],
+        "importance": updated[3], "archived": bool(updated[4]), "superseded_by": updated[5], "created_at": updated[6]}}
+
+
+@router.get("/life/memory/{episode_id}/revisions", summary="记忆库 · 修改历史")
+def mem_revisions(episode_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    ensure_tables(db)
+    _mem_tables(db)
+    exists = db.execute(text("SELECT id FROM pet_episodes WHERE id=:id"), {"id": episode_id}).fetchone()
+    if not exists:
+        raise HTTPException(status_code=404, detail="没有找到这条记忆")
+    rows = db.execute(text(
+        "SELECT id, text, importance, archived, action, created_at, undone "
+        "FROM pet_episode_revisions WHERE episode_id=:id ORDER BY id DESC LIMIT 20"
+    ), {"id": episode_id}).fetchall()
+    return {"items": [{"id": r[0], "text": r[1], "importance": r[2], "archived": bool(r[3]),
+        "action": r[4], "created_at": r[5], "undone": bool(r[6])} for r in rows]}
+
+
+@router.post("/life/memory/{episode_id}/undo", summary="记忆库 · 撤销最近修改")
+def mem_undo(episode_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    ensure_tables(db)
+    _mem_tables(db)
+    row = db.execute(text("SELECT text, importance, archived FROM pet_episodes WHERE id=:id"),
+                     {"id": episode_id}).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="没有找到这条记忆")
+    revision = db.execute(text(
+        "SELECT id, text, importance, archived FROM pet_episode_revisions "
+        "WHERE episode_id=:id AND undone=0 AND action!='undo' ORDER BY id DESC LIMIT 1"
+    ), {"id": episode_id}).fetchone()
+    if not revision:
+        raise HTTPException(status_code=409, detail="这条记忆没有可撤销的修改")
+    _mem_revision(db, episode_id, row, "undo")
+    db.execute(text(
+        "UPDATE pet_episodes SET text=:text, importance=:importance, archived=:archived WHERE id=:id"
+    ), {"id": episode_id, "text": revision[1], "importance": revision[2], "archived": revision[3]})
+    db.execute(text("UPDATE pet_episode_revisions SET undone=1 WHERE id=:revision_id"), {"revision_id": revision[0]})
+    db.commit()
+    if row[0] != revision[1]:
+        _mem_refresh_embedding(db, episode_id, revision[1])
+    restored = db.execute(text(
+        "SELECT id, kind, text, importance, archived, superseded_by, created_at FROM pet_episodes WHERE id=:id"
+    ), {"id": episode_id}).fetchone()
+    return {"ok": True, "item": {"id": restored[0], "kind": restored[1], "text": restored[2],
+        "importance": restored[3], "archived": bool(restored[4]), "superseded_by": restored[5], "created_at": restored[6]}}
 
 
 @router.post("/life/memory", summary="记忆库 · 写入一条")
