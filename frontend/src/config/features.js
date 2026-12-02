@@ -42,6 +42,15 @@ export const FEATURES = [
     roles: ['user', 'admin'],
   },
   {
+    id: 'tasks',
+    title: '任务清单',
+    desc: '规划待办、设置截止日期，记录完成进度',
+    icon: '✅',
+    to: '/tasks',
+    status: 'ready',
+    roles: ['user', 'admin'],
+  },
+  {
     id: 'admin',
     title: '管理后台',
     desc: '用户、注册申请与数据管理',

@@ -10,6 +10,7 @@ import GroupPage from './pages/GroupPage'
 import LifePage from './pages/LifePage'
 import AiBoxPage from './pages/AiBoxPage'
 import AiBoxRolePage from './pages/AiBoxRolePage'
+import TasksPage from './pages/TasksPage'
 
 function App() {
   return (
@@ -78,6 +79,14 @@ function App() {
             element={
               <ProtectedRoute requireAdmin>
                 <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tasks"
+            element={
+              <ProtectedRoute>
+                <TasksPage />
               </ProtectedRoute>
             }
           />

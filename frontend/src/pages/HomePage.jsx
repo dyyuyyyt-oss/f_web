@@ -27,8 +27,8 @@ function FeatureCard({ feature }) {
         </span>
         <StatusBadge ready={ready} />
       </div>
-      {/* 只显示标题，不显示描述（features.js 里的 desc 保留备用） */}
       <h2 className="mt-3 text-base font-bold text-desk-text">{feature.title}</h2>
+      <p className="mt-1 text-sm leading-relaxed text-desk-text-dim">{feature.desc}</p>
     </>
   )
 
