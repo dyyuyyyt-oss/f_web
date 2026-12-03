@@ -53,32 +53,43 @@ function FeatureCard({ feature }) {
   )
 }
 
-// 功能大厅：登录后的落地页，卡片来自 config/features.js，并按当前账号角色过滤
+// 功能大厅：公开页面，未登录也能浏览全部应用；点开某个应用时由 ProtectedRoute 要求登录，
+// 登录后自动回到那个应用。卡片来自 config/features.js，按当前账号角色过滤（未登录按普通用户显示，看不到管理后台）
 export default function HomePage() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-  const features = visibleFeatures(user.role)
+  const features = visibleFeatures(user?.role || 'user')
 
   const handleLogout = () => {
     logout()
-    navigate('/login', { replace: true })
+    navigate('/hall', { replace: true })
   }
 
   return (
     <div className="min-h-dvh bg-desk-bg font-desk text-desk-text">
       <header className="flex h-14 items-center justify-between border-b border-desk-divider bg-desk-header px-5">
-        <h1 className="whitespace-nowrap text-[17px] font-bold text-white">征</h1>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="rounded-btn px-3 py-1.5 text-sm font-semibold text-desk-accent transition-colors hover:bg-desk-control hover:text-desk-accent-hover"
-        >
-          退出
-        </button>
+        <Link to="/" className="whitespace-nowrap text-[17px] font-bold text-white">征</Link>
+        {user ? (
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="rounded-btn px-3 py-1.5 text-sm font-semibold text-desk-accent transition-colors hover:bg-desk-control hover:text-desk-accent-hover"
+          >
+            退出
+          </button>
+        ) : (
+          <Link
+            to="/login?next=%2Fhall"
+            className="rounded-btn px-3 py-1.5 text-sm font-semibold text-desk-accent transition-colors hover:bg-desk-control hover:text-desk-accent-hover"
+          >
+            登录
+          </Link>
+        )}
       </header>
 
       <main className="mx-auto max-w-5xl px-5 py-8">
-        <p className="text-xl font-bold">欢迎回来，{user.username}</p>
+        <p className="text-xl font-bold">{user ? `欢迎回来，${user.username}` : '功能大厅'}</p>
+        {!user && <p className="mt-1 text-sm text-desk-text-dim">打开应用前需要先登录</p>}
 
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((feature) => (

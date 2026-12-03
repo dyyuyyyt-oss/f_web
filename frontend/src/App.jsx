@@ -18,22 +18,9 @@ function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <NeuralHomePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/hall"
-            element={
-              <ProtectedRoute>
-                <HomePage />
-              </ProtectedRoute>
-            }
-          />
+          {/* 公开页面：首页和功能大厅不需要登录；各个应用在下面用 ProtectedRoute 保护 */}
+          <Route path="/" element={<NeuralHomePage />} />
+          <Route path="/hall" element={<HomePage />} />
           <Route
             path="/chat"
             element={
@@ -90,7 +77,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-          {/* 未知路径回功能大厅，避免空白页 */}
+          {/* 未知路径回首页，避免空白页 */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>

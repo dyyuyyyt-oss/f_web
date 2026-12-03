@@ -658,7 +658,7 @@ export default function LifePage() {
       <header className="life-header">
         <span className="dot" /> 大肥鱼
         <span className="sub">{new Date().toTimeString().slice(0, 5)}</span>
-        <button className="life-back" onClick={() => navigate('/')}>← 返回控制台</button>
+        <button className="life-back" onClick={() => navigate('/hall')}>← 功能大厅</button>
       </header>
 
       <main className="life-main">

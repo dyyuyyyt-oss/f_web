@@ -1,22 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import './ops.css'
 
-const MENU = [
-  { k: 'chat', l: '对话', p: '/chat', d: 'AI 对话' },
-  { k: 'group', l: '群聊', p: '/group', d: '多角色' },
-  { k: 'life', l: '生活面板', p: '/life', d: '大肥鱼' },
-  { k: 'aibox', l: 'AI 盒子', p: '/aibox', d: '角色工坊' },
-  { k: 'home', l: '功能大厅', p: '/hall', d: '全部功能' },
-  { k: 'admin', l: '设置', p: '/admin', d: '后台', admin: true },
-]
-
+// 公开首页：不需要登录。只有一个入口按钮进入功能大厅，所有应用都在大厅里；
+// 右上角显示登录 / 退出，不算应用入口
 export default function NeuralHomePage() {
   const nav = useNavigate()
   const { user, logout } = useAuth()
   const [entry, setEntry] = useState('/haloflux/lab.html')
-  const box = useRef(null)
 
   useEffect(() => {
     const pick = () => {
@@ -30,20 +22,25 @@ export default function NeuralHomePage() {
 
   return (
     <div className="ops-root">
-      <iframe ref={box} className="ops-frame" src={entry} title="HALOFLUX" aria-hidden="true" tabIndex={-1} scrolling="no" />
+      <iframe className="ops-frame" src={entry} title="HALOFLUX" aria-hidden="true" tabIndex={-1} scrolling="no" />
 
       <div className="ops-veil" />
 
+      <div className="ops-account">
+        {user ? (
+          <>
+            <span className="ops-user">{user.username}</span>
+            <button type="button" className="ops-link" onClick={logout}>退出登录</button>
+          </>
+        ) : (
+          <button type="button" className="ops-link" onClick={() => nav('/login')}>登录</button>
+        )}
+      </div>
+
       <nav className="ops-rail" aria-label="功能导航">
-        {MENU.filter((m) => !m.admin || user?.role === 'admin').map((m) => (
-          <button key={m.k} className="ops-btn" onClick={() => nav(m.p)}>
-            <span className="ops-bl">{m.l}</span>
-            <span className="ops-bd">{m.d}</span>
-          </button>
-        ))}
-        <button className="ops-btn ops-quit" onClick={() => { logout(); nav('/login') }}>
-          <span className="ops-bl">退出登录</span>
-          <span className="ops-bd">{user?.username || 'USER'}</span>
+        <button type="button" className="ops-btn" onClick={() => nav('/hall')}>
+          <span className="ops-bl">进入功能大厅</span>
+          <span className="ops-bd">全部应用</span>
         </button>
       </nav>
 

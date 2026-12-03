@@ -142,7 +142,7 @@ export default function AdminDashboard() {
         </div>
         <div className="flex items-center gap-2">
           <Link
-            to="/"
+            to="/hall"
             className="whitespace-nowrap rounded-btn px-3 py-1.5 text-sm font-semibold text-desk-text-dim transition-colors hover:bg-desk-control hover:text-desk-text"
           >
             返回大厅

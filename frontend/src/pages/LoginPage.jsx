@@ -4,10 +4,10 @@ import { useAuth } from '../context/AuthContext'
 import RegisterModal from '../components/RegisterModal'
 
 // 登录后要回到的页面：只接受站内路径（以单个 / 开头），防止 ?next= 被拿来跳到外部网站；
-// 默认回功能大厅
+// 默认去功能大厅
 function safeNextPath(search) {
   const next = new URLSearchParams(search).get('next')
-  if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/login')) return '/'
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/login')) return '/hall'
   return next
 }
 
