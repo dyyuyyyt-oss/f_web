@@ -128,7 +128,7 @@ function CharacterSidebar({
         aria-label="角色列表"
       >
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-desk-divider bg-desk-header px-4">
-          <Link to="/" className="text-sm font-semibold text-desk-text-dim transition-colors hover:text-desk-text">
+          <Link to="/hall" className="text-sm font-semibold text-desk-text-dim transition-colors hover:text-desk-text">
             ‹ 功能大厅
           </Link>
           <button

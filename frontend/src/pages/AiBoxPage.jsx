@@ -106,7 +106,7 @@ export default function AiBoxPage() {
         <span className="dot" /> AI BOX
         <span className="sub">角色盒子</span>
         <span className="spacer" />
-        <button className="ab-back" onClick={() => navigate('/')}>← 返回大厅</button>
+        <button className="ab-back" onClick={() => navigate('/hall')}>← 返回大厅</button>
       </header>
 
       <main className="ab-main">

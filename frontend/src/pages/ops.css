@@ -37,4 +37,19 @@
 }
 @media (prefers-reduced-motion:reduce){.ops-rail{animation:none}}
 
+/* 首页只有一个入口按钮，做得比原来的导航按钮大一些 */
+.ops-rail .ops-btn{width:196px;padding:15px 18px}
+.ops-rail .ops-bl{font-size:14.5px}
+.ops-rail .ops-bd{font-size:9.5px}
+/* 右上角登录状态 */
+.ops-account{position:absolute;top:18px;right:24px;z-index:6;display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:1px}
+.ops-user{color:#3f8a82}
+.ops-link{background:none;border:0;padding:4px 2px;cursor:pointer;color:#9fdcd2;letter-spacing:1px;font:inherit}
+.ops-link:hover{color:#fff}
+.ops-link:focus-visible{outline:2px solid #7ff2dd;outline-offset:3px;border-radius:4px}
+@media (max-width:900px){
+  .ops-rail{justify-content:center}
+  .ops-rail .ops-btn{width:100%;max-width:320px;align-items:center;text-align:center}
+  .ops-account{top:12px;right:14px}
+}
 .ops-btn:focus-visible{outline:2px solid #7ff2dd;outline-offset:3px;background:rgba(18,70,66,.8)}
