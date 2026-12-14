@@ -11,6 +11,7 @@ import LifePage from './pages/LifePage'
 import AiBoxPage from './pages/AiBoxPage'
 import AiBoxRolePage from './pages/AiBoxRolePage'
 import TasksPage from './pages/TasksPage'
+import DownloadsPage from './pages/DownloadsPage'
 
 function App() {
   return (
@@ -18,9 +19,16 @@ function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
-          {/* 公开页面：首页和功能大厅不需要登录；各个应用在下面用 ProtectedRoute 保护 */}
           <Route path="/" element={<NeuralHomePage />} />
-          <Route path="/hall" element={<HomePage />} />
+          <Route path="/downloads" element={<DownloadsPage />} />
+          <Route
+            path="/hall"
+            element={
+              <ProtectedRoute verifySession>
+                <HomePage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/chat"
             element={

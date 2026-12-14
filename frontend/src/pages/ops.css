@@ -37,10 +37,10 @@
 }
 @media (prefers-reduced-motion:reduce){.ops-rail{animation:none}}
 
-/* 首页只有一个入口按钮，做得比原来的导航按钮大一些 */
+/* 首页入口 */
 .ops-rail .ops-btn{width:196px;padding:15px 18px}
 .ops-rail .ops-bl{font-size:14.5px}
-.ops-rail .ops-bd{font-size:9.5px}
+.ops-rail .ops-bd{font-size:11px;color:#8dc6bc}
 /* 右上角登录状态 */
 .ops-account{position:absolute;top:18px;right:24px;z-index:6;display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:1px}
 .ops-user{color:#3f8a82}

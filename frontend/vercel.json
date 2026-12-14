@@ -1,3 +1,9 @@
 {
+  "headers": [
+    {
+      "source": "/downloads/:file",
+      "headers": [{ "key": "Content-Type", "value": "application/octet-stream" }]
+    }
+  ],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }

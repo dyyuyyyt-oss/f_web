@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import './ops.css'
 
-// 公开首页：不需要登录。只有一个入口按钮进入功能大厅，所有应用都在大厅里；
-// 右上角显示登录 / 退出，不算应用入口
 export default function NeuralHomePage() {
   const nav = useNavigate()
   const { user, logout } = useAuth()
@@ -37,11 +35,15 @@ export default function NeuralHomePage() {
         )}
       </div>
 
-      <nav className="ops-rail" aria-label="功能导航">
-        <button type="button" className="ops-btn" onClick={() => nav('/hall')}>
+      <nav className="ops-rail" aria-label="网站导航">
+        <Link className="ops-btn" to="/hall">
           <span className="ops-bl">进入功能大厅</span>
-          <span className="ops-bd">全部应用</span>
-        </button>
+          <span className="ops-bd">需登录</span>
+        </Link>
+        <Link className="ops-btn" to="/downloads">
+          <span className="ops-bl">整合包下载</span>
+          <span className="ops-bd">免登录</span>
+        </Link>
       </nav>
 
       <div className="ops-credit">

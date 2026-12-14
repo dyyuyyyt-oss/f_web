@@ -131,7 +131,7 @@ export async function fetchWithRetry(url, options = {}, { timeoutMs = DEFAULT_TI
  * - 第三个参数可以覆盖默认值：{ timeoutMs, retries }
  * 收到 401（登录已失效）时清空本地登录态并跳转登录页
  */
-export async function authFetch(path, options = {}, { timeoutMs, retries } = {}) {
+export async function authFetch(path, options = {}, { timeoutMs, retries, redirectOnUnauthorized = true } = {}) {
   const token = getToken()
   const headers = { ...(options.headers || {}) }
   if (token) {
@@ -150,7 +150,7 @@ export async function authFetch(path, options = {}, { timeoutMs, retries } = {})
     }
   )
 
-  if (response.status === 401 && window.location.pathname !== '/login') {
+  if (response.status === 401 && redirectOnUnauthorized && window.location.pathname !== '/login') {
     clearAuth()
     const next = window.location.pathname + window.location.search
     window.location.href = `/login?next=${encodeURIComponent(next)}`

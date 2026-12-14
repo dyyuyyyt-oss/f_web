@@ -82,7 +82,7 @@ export async function register(username, password) {
  * @returns {Promise<Object>} 当前用户信息
  */
 export async function getCurrentUser() {
-  const response = await authFetch('/api/auth/me')
+  const response = await authFetch('/api/auth/me', {}, { redirectOnUnauthorized: false })
   if (!response.ok) {
     throw new RequestError('http', '登录已失效', response.status)
   }
