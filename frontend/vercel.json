@@ -1,8 +1,24 @@
 {
   "headers": [
     {
-      "source": "/downloads/:file",
-      "headers": [{ "key": "Content-Type", "value": "application/octet-stream" }]
+      "source": "/downloads/meteor-parasites-mc1.12.2-forge.mrpack",
+      "headers": [
+        { "key": "Content-Type", "value": "application/octet-stream" },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"meteor-parasites-mc1.12.2-forge.mrpack\"; filename*=UTF-8''%E6%9C%AB%E6%97%A5%E9%98%B2%E7%BA%BF-%E9%99%A8%E7%9F%B3%E5%AF%84%E7%94%9F-MC1.12.2-Forge.mrpack"
+        }
+      ]
+    },
+    {
+      "source": "/downloads/zombie-100-days-mc1.21.1-neoforge.mrpack",
+      "headers": [
+        { "key": "Content-Type", "value": "application/octet-stream" },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"zombie-100-days-mc1.21.1-neoforge.mrpack\"; filename*=UTF-8''%E6%9C%AB%E6%97%A5%E9%98%B2%E7%BA%BF-%E6%83%8A%E5%8F%98100%E5%A4%A9-MC1.21.1-NeoForge.mrpack"
+        }
+      ]
     }
   ],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
