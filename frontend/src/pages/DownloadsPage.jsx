@@ -20,6 +20,14 @@ const packs = [
     filename: '末日防线-惊变100天-MC1.21.1-NeoForge.mrpack',
     basedOnXPlus: true,
   },
+  {
+    name: '末日防线·惊变100天（寄生大本营版）',
+    version: 'Minecraft 1.21.1 · NeoForge · v1.1.0',
+    description: '附带「寄生大本营」生存存档。出生点约 913 格外有 12 座寄生召唤柱、精英守卫和巢心。导入后从单人游戏打开同名存档。',
+    file: 'zombie-100-days-stronghold-mc1.21.1-neoforge.mrpack',
+    filename: '末日防线-惊变100天-寄生大本营版-MC1.21.1-NeoForge.mrpack',
+    basedOnXPlus: true,
+  },
 ]
 
 export default function DownloadsPage() {
@@ -39,7 +47,7 @@ export default function DownloadsPage() {
       <div className="downloads-content">
         <Link to="/" className="downloads-back">← 返回首页</Link>
         <h1>整合包下载</h1>
-        <p className="downloads-intro">选择 Minecraft 版本。两个整合包都可直接下载，无需登录。</p>
+        <p className="downloads-intro">选择 Minecraft 版本。所有整合包均可直接下载，无需登录。</p>
 
         <div className="downloads-grid">
           {packs.map((pack) => (

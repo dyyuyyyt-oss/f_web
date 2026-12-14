@@ -1,6 +1,13 @@
 {
   "headers": [
     {
+      "source": "/downloads/zombie-100-days-stronghold-mc1.21.1-neoforge.mrpack",
+      "headers": [
+        { "key": "Content-Type", "value": "application/octet-stream" },
+        { "key": "Content-Disposition", "value": "attachment; filename=\"zombie-100-days-stronghold-mc1.21.1-neoforge.mrpack\"" }
+      ]
+    },
+    {
       "source": "/downloads/meteor-parasites-mc1.12.2-forge.mrpack",
       "headers": [
         { "key": "Content-Type", "value": "application/octet-stream" },
