@@ -32,6 +32,7 @@
 }
 
 .downloads-card .downloads-button { margin-top: auto; }
+.downloads-section-title { margin-top: 2.25rem; margin-bottom: 1rem; font-size: 1.6rem; font-weight: 700; }
 .downloads-button:hover { background: #c4f7ed; }
 .downloads-page :focus-visible { outline: 2px solid #b9f9eb; outline-offset: 4px; }
 .downloads-help { margin-block: 1.25rem; }
