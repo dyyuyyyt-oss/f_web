@@ -1,0 +1,48 @@
+name: deploy-ecs
+
+# 每次推送到 main：Vercel 自动发 confur.cc，这个 workflow 同步发到阿里云 ECS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 构建前端
+        working-directory: frontend
+        run: |
+          npm install
+          npm run build
+
+      - name: 上传到 ECS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: 123.56.141.162
+          username: root
+          key: ${{ secrets.ECS_DEPLOY_KEY }}
+          source: "frontend/dist/*"
+          target: /opt/fishweb/static-new
+
+      - name: 切换并重载
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 123.56.141.162
+          username: root
+          key: ${{ secrets.ECS_DEPLOY_KEY }}
+          script: |
+            rm -rf /opt/fishweb/static.bak
+            cp -a /opt/fishweb/static /opt/fishweb/static.bak
+            rm -rf /opt/fishweb/static/*
+            cp -a /opt/fishweb/static-new/frontend/dist/. /opt/fishweb/static/
+            rm -rf /opt/fishweb/static-new
+            systemctl reload nginx
+            curl -sf https://123-56-141-162.sslip.io/health || true
+            echo "ECS 前端已更新"
