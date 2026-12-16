@@ -70,42 +70,47 @@ export default function DownloadsPage() {
     <main className="downloads-page">
       <div className="downloads-content">
         <Link to="/" className="downloads-back">← 返回首页</Link>
-        <h1>整合包与客户端下载</h1>
-        <p className="downloads-intro">选择 Minecraft 版本或客户端。所有文件均可直接下载，无需登录。</p>
+        <h1>下载</h1>
+        <p className="downloads-intro">展开分类选择文件，无需登录。</p>
 
-        <div className="downloads-grid">
-          {packs.map((pack) => (
-            <article className="downloads-card" key={pack.file}>
-              <p className="downloads-version">{pack.version}</p>
-              <h2>{pack.name}</h2>
-              <p>{pack.description}</p>
-              {pack.basedOnXPlus && (
-                <p className="downloads-credit">
-                  This Modpack is modified from the XPlus 2.0 Base Modpack.
-                  {' '}
-                  <a href="https://modrinth.com/modpack/xplus-periotable-modpack-neoforge" target="_blank" rel="noreferrer">原项目</a>
-                </p>
-              )}
-              <a className="downloads-button" href={fileHref(pack)} download={pack.filename}>
-                下载 .mrpack<span className="sr-only">（{pack.name}）</span>
-              </a>
-            </article>
-          ))}
-        </div>
+        <details className="downloads-help">
+          <summary>整合包下载（{packs.length}）</summary>
+          <div className="downloads-grid">
+            {packs.map((pack) => (
+              <article className="downloads-card" key={pack.file}>
+                <p className="downloads-version">{pack.version}</p>
+                <h2>{pack.name}</h2>
+                <p>{pack.description}</p>
+                {pack.basedOnXPlus && (
+                  <p className="downloads-credit">
+                    This Modpack is modified from the XPlus 2.0 Base Modpack.
+                    {' '}
+                    <a href="https://modrinth.com/modpack/xplus-periotable-modpack-neoforge" target="_blank" rel="noreferrer">原项目</a>
+                  </p>
+                )}
+                <a className="downloads-button" href={fileHref(pack)} download={pack.filename}>
+                  下载 .mrpack<span className="sr-only">（{pack.name}）</span>
+                </a>
+              </article>
+            ))}
+          </div>
+        </details>
 
-        <h2 className="downloads-section-title">客户端下载</h2>
-        <div className="downloads-grid">
-          {clients.map((client) => (
-            <article className="downloads-card" key={client.file}>
-              <p className="downloads-version">{client.version}</p>
-              <h2>{client.name}</h2>
-              <p>{client.description}</p>
-              <a className="downloads-button" href={fileHref(client)} download={client.filename}>
-                下载 .zip<span className="sr-only">（{client.name}）</span>
-              </a>
-            </article>
-          ))}
-        </div>
+        <details className="downloads-help">
+          <summary>客户端下载（{clients.length}）</summary>
+          <div className="downloads-grid">
+            {clients.map((client) => (
+              <article className="downloads-card" key={client.file}>
+                <p className="downloads-version">{client.version}</p>
+                <h2>{client.name}</h2>
+                <p>{client.description}</p>
+                <a className="downloads-button" href={fileHref(client)} download={client.filename}>
+                  下载 .zip<span className="sr-only">（{client.name}）</span>
+                </a>
+              </article>
+            ))}
+          </div>
+        </details>
 
         <details className="downloads-help">
           <summary>PCL 安装方法和文件夹位置</summary>

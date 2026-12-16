@@ -41,7 +41,7 @@ export default function NeuralHomePage() {
           <span className="ops-bd">需登录</span>
         </Link>
         <Link className="ops-btn" to="/downloads">
-          <span className="ops-bl">整合包下载</span>
+          <span className="ops-bl">下载</span>
           <span className="ops-bd">免登录</span>
         </Link>
       </nav>
