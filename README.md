@@ -1,19 +1,36 @@
-# 🎭 AI 角色扮演聊天网站后端 MVP
+# 征 · Confur
 
-这是一个现代化的 Python FastAPI 后端，用于构建"AI 角色扮演聊天"应用（类似星野 App）。
+[访问首页](https://confur.cc/) · [进入功能大厅](https://confur.cc/hall) · [打开下载中心](https://confur.cc/downloads)
 
-## ✨ 项目特点
+Confur 是一个中文 AI 角色互动网站。你可以在 AI BOX 里设计角色，和角色单独聊天，或邀请两到三个角色加入群聊。网站还提供任务清单和免登录下载中心。
 
-- ✅ **多 AI 提供商支持**: 支持 DeepSeek 和火山引擎方舟（Volcano Engine Ark）
-- ✅ **SSE 流式响应**: 实时流式输出 AI 的回复内容
-- ✅ **模拟模式**: 可切换为模拟 AI，无需消耗 API 额度
-- ✅ **完整的数据模型**: User、Character、Conversation、Message
-- ✅ **健康检查**: 一键验证服务状态和配置
-- ✅ **CORS 跨域支持**: 支持前端调用，可配置源列表
-- ✅ **环境变量配置**: 所有敏感信息从环境变量读取，不硬编码
-- ✅ **示例数据**: 启动时自动创建示例角色和对话记录
+## 功能大厅
 
-## 📋 技术栈
+登录后可以使用以下功能。
+
+| 功能 | 可以做什么 |
+| --- | --- |
+| AI BOX | 编辑角色设定、性格、声音和记忆 |
+| AI 对话 | 发送文字和图片，查看流式回复 |
+| 群聊 | 邀请两到三个角色，观察他们如何轮流回应同一个话题 |
+| 生活面板 | 查看角色状态、记忆星图和生活空间 |
+| 任务清单 | 规划待办、设置截止日期、跟踪完成进度 |
+
+管理员另有管理后台，用于审核注册申请、管理用户和数据。
+
+## 下载中心
+
+[下载中心](https://confur.cc/downloads) 无需登录。展开「整合包下载」或「客户端下载」即可选择文件，安装说明也可单独展开。
+
+《末日防线》系列提供 Minecraft 1.12.2 Forge 和 1.21.1 NeoForge 版本。下载 .mrpack 文件后，在 PCL 的「版本选择」中点击「导入整合包」。以「终章祂们来了」v2.2.4 为例，包内已含 23 个模组和零进度存档，首次导入仍需联网获取游戏和运行库。
+
+## 开发入口
+
+- [前端](frontend/) 使用 React、React Router 和 Vite。进入 frontend 目录后运行 npm ci 和 npm run dev。
+- [后端](app/) 使用 FastAPI 和 SQLAlchemy，通过 SSE 推送对话回复。以下章节介绍后端配置、接口和开发流程。
+- [功能列表](frontend/src/config/features.js) 定义大厅卡片、可用状态和角色权限。[下载页](frontend/src/pages/DownloadsPage.jsx) 维护下载分类和安装说明。
+
+## 后端技术栈
 
 | 组件 | 版本 | 说明 |
 |------|------|------|
@@ -25,12 +42,13 @@
 | sse-starlette | 2.0+ | SSE 流式响应 |
 | SQLite | - | 数据库（开发环境） |
 
-## 🚀 快速开始
+## 后端快速开始
 
 ### 1️⃣ 克隆或进入项目目录
 
 ```bash
-cd ai-chat-backend
+git clone https://github.com/dyyuyyyt-oss/f_web.git
+cd f_web
 ```
 
 ### 2️⃣ 创建虚拟环境
@@ -240,7 +258,7 @@ curl -X POST http://localhost:8000/api/characters \
 ## 📁 项目结构
 
 ```
-ai-chat-backend/
+f_web/
 ├── app/
 │   ├── __init__.py
 │   ├── main.py                    # FastAPI 应用入口
@@ -322,12 +340,12 @@ USE_MOCK_AI=false  # 使用真实 API（需要配置 API Key）
 pytest tests/
 ```
 
-## 📝 TODO
+## 早期开发计划
 
-这是 MVP 阶段，以下功能已在计划中：
+以下为早期后端计划，当前上线功能见文首。
 
-- [ ] 用户认证与授权（JWT）
-- [ ] 用户登录/注册
+- [x] 用户认证与授权
+- [x] 用户登录/注册
 - [ ] 用户头像上传
 - [ ] 对话历史管理
 - [ ] 角色编辑与删除
@@ -381,7 +399,7 @@ api_key = os.getenv("DEEPSEEK_API_KEY")
 
 ```bash
 # 正确
-cd ai-chat-backend
+cd f_web
 uvicorn app.main:app --reload
 
 # 错误
@@ -425,20 +443,8 @@ python -c "from app.core.config import settings; print(settings.deepseek_api_key
 
 ## 📄 许可证
 
-此项目采用 MIT 许可证。详见 [LICENSE](LICENSE) 文件。
+此项目采用 MIT 许可证。
 
 ## 🤝 贡献
 
 欢迎提交 Issue 和 PR！
-
-## 💬 支持
-
-如有问题，请：
-
-1. 检查 [FAQ](#常见问题)
-2. 查看 [故障排除](#故障排除) 部分
-3. 提交 GitHub Issue
-
----
-
-**祝你开发愉快！** 🎉
