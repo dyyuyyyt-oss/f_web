@@ -26,7 +26,7 @@ export const FEATURES = [
   {
     id: 'chat',
     title: 'AI 对话',
-    desc: '和丝柯克聊天，支持图片识别',
+    desc: '和自定义角色聊天，支持图片识别',
     icon: '💬',
     to: '/chat',
     status: 'ready', // ready | soon

@@ -72,7 +72,7 @@ function App() {
           <Route
             path="/admin"
             element={
-              <ProtectedRoute requireAdmin>
+              <ProtectedRoute requireAdmin verifySession>
                 <AdminDashboard />
               </ProtectedRoute>
             }

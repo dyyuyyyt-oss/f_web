@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import RegisterModal from '../components/RegisterModal'
 
@@ -43,7 +43,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="h-dvh flex items-center justify-center bg-desk-bg font-desk px-4">
+    <div className="relative min-h-dvh flex items-center justify-center bg-desk-bg font-desk px-4 py-20">
+      <Link to="/" replace
+        className="absolute left-4 top-4 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-desk-text-dim hover:bg-desk-control hover:text-white focus-visible:ring-2 focus-visible:ring-desk-green">
+        <span aria-hidden="true">←</span> 返回首页
+      </Link>
       <div className="bg-desk-panel border border-desk-divider rounded-2xl shadow-2xl shadow-black/40 w-full max-w-sm px-6 py-8">
         <h1 className="text-2xl font-bold text-white text-center whitespace-nowrap mb-6">征</h1>
 
