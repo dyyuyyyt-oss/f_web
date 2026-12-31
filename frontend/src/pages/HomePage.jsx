@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { visibleFeatures } from '../config/features'
 import SkyNav, { SkyIcon } from '../components/SkyNav'
+import AdminHall from './AdminHall'
 import './hall.css'
-
-const viewKey = 'confur.hall.view'
 
 function LocalTime() {
   const [now, setNow] = useState(() => new Date())
@@ -25,7 +24,13 @@ function LocalTime() {
 }
 
 export default function HomePage() {
-  const { user } = useAuth()
+  const { user, sessionStatus } = useAuth()
+  const admin = sessionStatus === 'verified' && user.role === 'admin'
+  return <Hall key={admin ? 'admin' : 'user'} admin={admin} user={user} />
+}
+
+function Hall({ admin, user }) {
+  const viewKey = admin ? 'confur.admin.view' : 'confur.hall.view'
   const features = visibleFeatures(user.role).filter(f => f.id !== 'admin')
   const [view, setView] = useState(() => {
     try { return localStorage.getItem(viewKey) === 'list' ? 'list' : 'grid' }
@@ -34,6 +39,14 @@ export default function HomePage() {
   function switchView(next) {
     setView(next)
     try { localStorage.setItem(viewKey, next) } catch { /* 仅在当前页面生效 */ }
+  }
+
+  if (admin) {
+    return (
+      <AdminHall features={features} view={view} switchView={switchView}>
+        <LocalTime />
+      </AdminHall>
+    )
   }
 
   return (

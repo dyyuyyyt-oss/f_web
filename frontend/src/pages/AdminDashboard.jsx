@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { Link, useLocation } from 'react-router-dom'
+import SkyNav from '../components/SkyNav'
+import './access.css'
 import {
   getUsers,
   createUser,
@@ -12,8 +13,11 @@ import {
 } from '../api/admin'
 
 export default function AdminDashboard() {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
+  const { hash } = useLocation()
+  const [query, setQuery] = useState('')
+  const [showCreate, setShowCreate] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [loaded, setLoaded] = useState(false)
 
   const [users, setUsers] = useState([])
   const [pendingRequests, setPendingRequests] = useState([])
@@ -31,10 +35,13 @@ export default function AdminDashboard() {
   const loadData = async () => {
     try {
       const [usersData, requestsData] = await Promise.all([getUsers(), getPendingRequests()])
+      setLoaded(true)
       setUsers(usersData)
       setPendingRequests(requestsData)
     } catch (err) {
       setError(err.message || '加载数据失败')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -42,9 +49,23 @@ export default function AdminDashboard() {
     loadData()
   }, [])
 
-  const handleLogout = () => {
-    logout()
-    navigate('/login', { replace: true })
+  useEffect(() => {
+    setQuery('')
+    setEditingId(null)
+    setEditPassword('')
+    setShowCreate(false)
+    setNewUsername('')
+    setNewPassword('')
+    setNewRole('user')
+  }, [hash])
+
+  const toggleCreate = () => {
+    cancelEdit()
+    setNewUsername('')
+    setNewPassword('')
+    setNewRole('user')
+    setShowCreate(!showCreate)
+    setError('')
   }
 
   const startEdit = (u) => {
@@ -102,6 +123,8 @@ export default function AdminDashboard() {
     setIsCreating(true)
     try {
       await createUser({ username: newUsername.trim(), password: newPassword.trim(), role: newRole })
+      setShowCreate(false)
+      setQuery('')
       setNewUsername('')
       setNewPassword('')
       setNewRole('user')
@@ -133,215 +156,105 @@ export default function AdminDashboard() {
     }
   }
 
+  const requests = hash === '#requests'
+  const rows = requests ? pendingRequests : users
+  const filtered = rows.filter(row => row.username.toLowerCase().includes(query.trim().toLowerCase()))
+  const count = list => loaded ? list.length : '—'
+
   return (
-    <div className="min-h-dvh bg-desk-bg font-desk text-desk-text">
-      <header className="flex h-14 items-center justify-between gap-3 border-b border-desk-divider bg-desk-header px-5">
-        <div className="flex min-w-0 items-baseline gap-3">
-          <h1 className="whitespace-nowrap text-[17px] font-bold text-white">征</h1>
-          <p className="truncate text-sm text-desk-text-dim">账号管理 · {user?.username}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link
-            to="/hall"
-            className="whitespace-nowrap rounded-btn px-3 py-1.5 text-sm font-semibold text-desk-text-dim transition-colors hover:bg-desk-control hover:text-desk-text"
-          >
-            返回大厅
-          </Link>
-          <button
-            onClick={handleLogout}
-            className="whitespace-nowrap rounded-btn px-3 py-1.5 text-sm font-semibold text-desk-accent transition-colors hover:bg-desk-control hover:text-desk-accent-hover"
-          >
-            退出登录
-          </button>
-        </div>
-      </header>
-
-      <main className="max-w-4xl mx-auto px-6 py-8 space-y-8">
-        {error && (
-          <p className="text-sm text-desk-accent bg-desk-accent/10 border border-desk-accent/30 rounded-xl px-3 py-2">
-            {error}
-          </p>
-        )}
-
-        {/* 账号列表 */}
-        <section className="bg-desk-panel rounded-2xl border border-desk-divider">
-          <div className="px-6 py-4 border-b border-desk-divider">
-            <h2 className="font-bold text-white">账号列表</h2>
+    <div className="orbit access">
+      <SkyNav />
+      <main className="orbit-wrap">
+        <div className="access-title">
+          <p className="orbit-code">CONFUR &nbsp;/&nbsp; ACCESS</p>
+          <h1>账号管理</h1>
+          <div className="access-stats">
+            <span>账号总数 <b>{count(users)}</b></span>
+            <span>管理员 <b>{count(users.filter(u => u.role === 'admin'))}</b></span>
+            <span>待审核 <b>{count(pendingRequests)}</b></span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full whitespace-nowrap text-sm">
-              <thead>
-                <tr className="text-left text-desk-text-faint border-b border-desk-divider">
-                  <th className="px-6 py-3 font-medium">用户名</th>
-                  <th className="px-6 py-3 font-medium">角色</th>
-                  <th className="px-6 py-3 font-medium">创建时间</th>
-                  <th className="px-6 py-3 font-medium">操作</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((u) => (
-                  <tr key={u.id} className="border-b border-desk-divider/60 last:border-0">
-                    {editingId === u.id ? (
-                      <>
-                        <td className="px-6 py-3">
-                          <input
-                            type="text"
-                            value={editUsername}
-                            onChange={(e) => setEditUsername(e.target.value)}
-                            className="w-full px-2 py-1 rounded-lg border border-transparent bg-desk-control text-desk-text focus:border-desk-accent outline-none text-sm"
-                          />
-                        </td>
-                        <td className="px-6 py-3 text-desk-text-dim">{u.role}</td>
-                        <td className="px-6 py-3 text-desk-text-faint">
-                          <input
-                            type="password"
-                            placeholder="新密码（不改则留空）"
-                            value={editPassword}
-                            onChange={(e) => setEditPassword(e.target.value)}
-                            className="w-full px-2 py-1 rounded-lg border border-transparent bg-desk-control text-desk-text focus:border-desk-accent outline-none text-sm"
-                          />
-                        </td>
-                        <td className="px-6 py-3 space-x-2 whitespace-nowrap">
-                          <button
-                            onClick={() => saveEdit(u.id)}
-                            className="text-desk-user-name hover:underline"
-                          >
-                            保存
-                          </button>
-                          <button onClick={cancelEdit} className="text-desk-text-faint hover:underline">
-                            取消
-                          </button>
-                        </td>
-                      </>
-                    ) : (
-                      <>
-                        <td className="px-6 py-3 text-desk-text">{u.username}</td>
-                        <td className="px-6 py-3 text-desk-text-dim">
-                          {u.role === 'admin' ? '管理员' : '普通用户'}
-                        </td>
-                        <td className="px-6 py-3 text-desk-text-faint">
-                          {new Date(u.created_at).toLocaleString()}
-                        </td>
-                        <td className="px-6 py-3 space-x-3 whitespace-nowrap">
-                          <button
-                            onClick={() => startEdit(u)}
-                            className="text-desk-user-name hover:underline"
-                          >
-                            编辑
-                          </button>
-                          <button
-                            onClick={() => handleDelete(u.id)}
-                            className="text-desk-accent hover:underline"
-                          >
-                            删除
-                          </button>
-                        </td>
-                      </>
-                    )}
-                  </tr>
-                ))}
-                {users.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className="px-6 py-6 text-center text-desk-text-faint">
-                      暂无账号
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+        </div>
+
+        <section className="access-panel">
+          <div className="access-toolbar">
+            <nav aria-label="账号管理">
+              <Link aria-current={!requests ? 'page' : undefined} to="/admin">账号列表</Link>
+              <Link aria-current={requests ? 'page' : undefined} to="/admin#requests">注册审核</Link>
+            </nav>
+            <div className="access-tools">
+              <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索用户名" aria-label="搜索用户名" />
+              {!requests && <button className="orbit-primary" type="button" aria-expanded={showCreate}
+                onClick={toggleCreate}>
+                {showCreate ? '取消新增' : '＋ 新增账号'}
+              </button>}
+            </div>
           </div>
 
-          {/* 手动新增账号 */}
-          <form
-            onSubmit={handleCreate}
-            className="px-6 py-4 border-t border-desk-divider flex flex-wrap items-end gap-3"
-          >
-            <div>
-              <label className="block text-xs text-desk-text-faint mb-1">用户名</label>
-              <input
-                type="text"
-                value={newUsername}
-                onChange={(e) => setNewUsername(e.target.value)}
-                className="px-2 py-1.5 rounded-lg border border-transparent bg-desk-control text-desk-text focus:border-desk-accent outline-none text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs text-desk-text-faint mb-1">密码</label>
-              <input
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="px-2 py-1.5 rounded-lg border border-transparent bg-desk-control text-desk-text focus:border-desk-accent outline-none text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs text-desk-text-faint mb-1">角色</label>
-              <select
-                value={newRole}
-                onChange={(e) => setNewRole(e.target.value)}
-                className="px-2 py-1.5 rounded-lg border border-transparent bg-desk-control text-desk-text focus:border-desk-accent outline-none text-sm"
-              >
+          {error && <p role="alert" className="access-error">{error}</p>}
+          {showCreate && !requests && (
+            <form className="access-form" onSubmit={handleCreate}>
+              <label>用户名<input required autoComplete="off" value={newUsername} onChange={e => setNewUsername(e.target.value)} /></label>
+              <label>密码<input required autoComplete="new-password" type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} /></label>
+              <label>角色<select value={newRole} onChange={e => setNewRole(e.target.value)}>
                 <option value="user">普通用户</option>
                 <option value="admin">管理员</option>
-              </select>
-            </div>
-            <button
-              type="submit"
-              disabled={isCreating}
-              className="px-4 py-1.5 bg-desk-green text-desk-on-green rounded-btn hover:bg-desk-green-hover transition-colors disabled:bg-desk-control disabled:text-desk-text-faint text-sm font-bold"
-            >
-              {isCreating ? '添加中...' : '+ 添加账号'}
-            </button>
-          </form>
-        </section>
+              </select></label>
+              <button type="submit" className="orbit-primary" disabled={isCreating}>{isCreating ? '创建中…' : '确认创建'}</button>
+            </form>
+          )}
 
-        {/* 待审核申请 */}
-        <section className="bg-desk-panel rounded-2xl border border-desk-divider">
-          <div className="px-6 py-4 border-b border-desk-divider">
-            <h2 className="font-bold text-white">待审核的注册申请</h2>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full whitespace-nowrap text-sm">
-              <thead>
-                <tr className="text-left text-desk-text-faint border-b border-desk-divider">
-                  <th className="px-6 py-3 font-medium">用户名</th>
-                  <th className="px-6 py-3 font-medium">提交时间</th>
-                  <th className="px-6 py-3 font-medium">操作</th>
+          <table className={requests ? 'access-requests' : ''}>
+            <thead>
+              <tr>
+                <th>用户名</th>
+                {!requests && <th>角色</th>}
+                <th>{requests ? '提交时间' : '创建时间'}</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map(row => (
+                <tr key={row.id}>
+                  {!requests && editingId === row.id ? (
+                    <td colSpan={4} className="access-edit">
+                      <form className="access-form" onSubmit={e => { e.preventDefault(); saveEdit(row.id) }}>
+                        <label>用户名<input autoComplete="off" value={editUsername} onChange={e => setEditUsername(e.target.value)} /></label>
+                        <label>新密码<input type="password" autoComplete="new-password" placeholder="不修改请留空" value={editPassword} onChange={e => setEditPassword(e.target.value)} /></label>
+                        <button type="submit" className="orbit-primary">保存</button>
+                        <button type="button" className="orbit-secondary" onClick={cancelEdit}>取消</button>
+                      </form>
+                    </td>
+                  ) : (
+                    <>
+                      <td className="access-name"><bdi>{row.username}</bdi></td>
+                      {!requests && <td><span className={row.role === 'admin' ? 'access-admin' : ''}>{row.role === 'admin' ? '管理员' : '普通用户'}</span></td>}
+                      <td className="access-date">{new Date(row.created_at).toLocaleString('zh-CN', { hour12: false })}</td>
+                      <td className="access-actions">
+                        {requests ? (
+                          <>
+                            <button onClick={() => handleApprove(row.id)}>同意</button>
+                            <button onClick={() => handleReject(row.id)}>拒绝</button>
+                          </>
+                        ) : (
+                          <>
+                            <button onClick={() => { setShowCreate(false); startEdit(row) }}>编辑</button>
+                            <button onClick={() => {
+                              if (window.confirm(`确定删除账号「${row.username}」吗？相关聊天记录也会删除，操作无法撤销。`)) handleDelete(row.id)
+                            }}>删除</button>
+                          </>
+                        )}
+                      </td>
+                    </>
+                  )}
                 </tr>
-              </thead>
-              <tbody>
-                {pendingRequests.map((req) => (
-                  <tr key={req.id} className="border-b border-desk-divider/60 last:border-0">
-                    <td className="px-6 py-3 text-desk-text">{req.username}</td>
-                    <td className="px-6 py-3 text-desk-text-faint">
-                      {new Date(req.created_at).toLocaleString()}
-                    </td>
-                    <td className="px-6 py-3 space-x-3 whitespace-nowrap">
-                      <button
-                        onClick={() => handleApprove(req.id)}
-                        className="text-desk-green hover:underline"
-                      >
-                        同意
-                      </button>
-                      <button
-                        onClick={() => handleReject(req.id)}
-                        className="text-desk-accent hover:underline"
-                      >
-                        拒绝
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {pendingRequests.length === 0 && (
-                  <tr>
-                    <td colSpan={3} className="px-6 py-6 text-center text-desk-text-faint">
-                      暂无待审核申请
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+              ))}
+              {filtered.length === 0 && (
+                <tr><td className="access-empty" colSpan={requests ? 3 : 4}>
+                  {loading ? '正在读取…' : !loaded ? '无法读取数据' : query.trim() ? '没有匹配的用户名' : requests ? '暂无待审核申请' : '暂无账号'}
+                </td></tr>
+              )}
+            </tbody>
+          </table>
         </section>
       </main>
     </div>

@@ -1,0 +1,84 @@
+.access::before { opacity: .52; }
+.access .orbit-wrap { max-width: 1190px; }
+.access-title { padding: clamp(44px, 5vw, 90px) 0 34px; }
+.access-title h1 { font-size: clamp(34px,3.3vw,54px); font-weight: 700; letter-spacing: .06em; margin: 12px 0 18px; }
+.access-stats, .access-stats span, .access-toolbar, .access-tools, .access-toolbar nav, .access-form {
+  display: flex;
+  align-items: center;
+}
+.access-stats { gap: 25px; color: #bfd6dd; font-size: 14px; }
+.access-stats span { gap: 11px; }
+.access-stats span + span { border-left: 1px solid #84cad955; padding-left: 25px; }
+.access-stats b { color: var(--signal); font: 600 24px/1 Consolas, monospace; }
+.access-panel {
+  border: 1px solid #84cad94a;
+  border-radius: 8px;
+  background: #061216f2;
+  backdrop-filter: blur(22px);
+  box-shadow: 0 18px 65px #0005;
+  overflow: hidden;
+}
+.access-toolbar { padding: 18px 26px; gap: 20px; justify-content: space-between; flex-wrap: wrap; }
+.access-toolbar nav { gap: 28px; font-weight: 600; color: var(--muted); }
+.access-toolbar a { padding: 9px 0; border-bottom: 2px solid transparent; }
+.access-toolbar [aria-current] { color: var(--signal); border-color: var(--signal); }
+.access-tools { gap: 12px; }
+.access-panel :is(input, select) {
+  background: #08191f;
+  border: 1px solid #78c0c753;
+  color: white;
+  border-radius: 4px;
+  padding-inline: 13px;
+  font-size: 14px;
+  height: 40px;
+  min-width: 0;
+}
+.access-panel :is(.orbit-primary, .orbit-secondary) { font-size: 14px; padding: 9px 16px; height: 40px; white-space: nowrap; }
+.access-error { padding: 16px 26px; color: #ff98a1; background: #fa596515; }
+.access-form { padding: 20px 26px; gap: 15px; align-items: flex-end; background: #0b2229; flex-wrap: wrap; }
+.access-form label { flex: 1 1 140px; font-size: 13px; color: #bfdee5; }
+.access-form :is(input, select) { display: block; margin-top: 6px; width: 100%; }
+.access-panel table { width: 100%; font-size: 14px; text-align: left; color: #c2dce2; }
+.access-panel th { background: #11262d; color: #a4c3c9; font-size: 13px; font-weight: 500; letter-spacing: .07em; }
+.access-panel :is(td, th) { padding: 13px 26px; }
+.access-panel :is(td, th):last-child:not([colspan]) { text-align: right; }
+.access-panel tr { border-top: 1px solid #7cc1cf21; }
+.access-panel tbody tr:hover { background: #65ebeb08; }
+.access-panel .access-name { color: white; font-weight: 600; overflow-wrap: anywhere; }
+.access-admin { color: var(--signal); }
+.access-date { color: var(--muted); font-family: Consolas, monospace; }
+.access-actions { white-space: nowrap; }
+.access-actions button { color: var(--signal); padding-block: 6px; }
+.access-actions button + button { color: #ff9399; margin-left: 22px; }
+.access-actions button:hover { text-decoration: underline; }
+.access-panel .access-empty { text-align: center; padding: 64px 15px; color: var(--muted); }
+.access-panel .access-edit { padding: 0; }
+@media (max-width: 860px) {
+  .access-panel :is(td, th) { padding-inline: 16px; }
+  .access-toolbar, .access-form { padding: 16px; gap: 14px; }
+}
+@media (max-width: 740px) {
+  .access::before { opacity: .36; }
+  .access-title { padding: 38px 0 24px; }
+  .access-stats { gap: 12px; font-size: 12px; flex-wrap: wrap; }
+  .access-stats span { gap: 6px; }
+  .access-stats span + span { padding-left: 12px; }
+  .access-stats b { font-size: 19px; }
+  .access-tools { width: 100%; gap: 9px; }
+  .access-panel :is(input,select) { font-size: 16px; }
+  .access-tools input { flex: 1; width: 0; }
+  .access-panel :is(.orbit-primary,.orbit-secondary) { padding-inline: 11px; }
+  .access-panel table, .access-panel tbody { display: block; }
+  .access-panel thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .access-panel tbody tr { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; padding: 14px 16px; gap: 6px; }
+  .access-panel tbody td { padding: 0; }
+  .access-panel tbody td[colspan] { grid-column: 1 / -1; }
+  .access-panel .access-empty { padding-block: 32px; }
+  .access-panel tbody td:nth-child(2):not(.access-date) { text-align: right; font-size: 12px; }
+  .access-panel .access-date { font-size: 12px; }
+  .access-requests .access-date { grid-column: 1; }
+  .access-actions { grid-column: 2; }
+  .access-actions button + button { margin-left: 15px; }
+  .access-form label { flex-basis: 100%; }
+  .access-panel .access-edit .access-form { padding: 0; background: none; }
+}
