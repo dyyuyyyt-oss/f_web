@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import SkyNav from '../components/SkyNav'
 import './downloads.css'
 
 const installPath = String.raw`C:\Users\Administrator\Desktop\.minecraft\versions`
@@ -67,14 +67,14 @@ export default function DownloadsPage() {
   }
 
   return (
-    <main className="downloads-page">
-      <div className="downloads-content">
-        <Link to="/" className="downloads-back">← 返回首页</Link>
-        <h1>下载</h1>
-        <p className="downloads-intro">展开分类选择文件，无需登录。</p>
+    <div className="sky-page downloads-page">
+      <SkyNav />
+      <main className="downloads-content">
+        <h1>资源下载</h1>
+        <p className="downloads-intro">选择整合包或客户端即可下载，无需登录。</p>
 
         <details className="downloads-help">
-          <summary>整合包下载（{packs.length}）</summary>
+          <summary>游戏整合包（{packs.length}）</summary>
           <div className="downloads-grid">
             {packs.map((pack) => (
               <article className="downloads-card" key={pack.file}>
@@ -97,7 +97,7 @@ export default function DownloadsPage() {
         </details>
 
         <details className="downloads-help">
-          <summary>客户端下载（{clients.length}）</summary>
+          <summary>桌面客户端（{clients.length}）</summary>
           <div className="downloads-grid">
             {clients.map((client) => (
               <article className="downloads-card" key={client.file}>
@@ -133,7 +133,7 @@ export default function DownloadsPage() {
             <p>需要 Windows 10/11 x64 和 WebView2 Runtime（Windows 11 通常已自带）。</p>
           </div>
         </details>
-      </div>
-    </main>
+      </main>
+    </div>
   )
 }

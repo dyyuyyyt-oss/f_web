@@ -1,0 +1,58 @@
+/* Reading surfaces stay dark while the illustrated horizon remains visible outside. */
+:is(.task-page,.downloads-page,.workshop)::before { opacity: .46; }
+.login-main {
+  min-height: calc(100svh - var(--nav-height));
+  display: flex;
+  align-items: center;
+  width: min(80%, 1220px);
+  padding-block: 40px;
+  margin-inline: auto;
+}
+.login-card {
+  width: min(100%, 410px);
+  padding: clamp(24px, 3vw, 38px);
+  border-radius: 24px;
+  background: linear-gradient(145deg,#18294dcc,#0b1834e6);
+  border: 1px solid #c3daff45;
+  box-shadow: 0 24px 72px #020b2288;
+  backdrop-filter: blur(24px);
+}
+.login-card label, .login-card .text-desk-text-faint, .task-page .text-desk-text-faint,
+.chat-center aside .text-desk-text-faint { color: #afc1df; }
+.login-card input, .login-card form button { min-height: 46px; border-radius: 12px; }
+.login-card input, .task-page :is(input,select) { background: #0c1833de; border: 1px solid #acc9ff3d; color-scheme: dark; }
+.login-card input:focus, .task-page :is(input,select):focus { border-color: #94ceff; }
+.login-card form button[type=submit], .chat-intro button:first-child,
+.chat-center aside button.bg-desk-green, .task-page button.bg-desk-green, .workshop .ab-btn.primary {
+  background: linear-gradient(115deg,#aedfff,#90afff);
+  color: #0b1b41;
+}
+.login-card form button[type=submit]:hover, .task-page button.bg-desk-green:hover,
+.chat-center button.bg-desk-green:hover { filter: brightness(1.1); }
+.task-page .bg-desk-panel, .workshop .ab-empty, .workshop .ab-card {
+  background: #0e1e3ee6;
+  border: 1px solid #bad0ff36;
+  backdrop-filter: blur(15px);
+}
+.task-page .bg-desk-control { background-color: #1b3057; }
+.task-page :is(input,select) { min-width: 0; }
+.task-page input::placeholder { color: #9caecc; }
+.task-page h3 { overflow-wrap: anywhere; }
+.workshop.ab-root { background: #030d25; --ab-dim: #abbddf; }
+.workshop .ab-main { width: min(100%, 1100px); margin-inline: auto; padding-top: clamp(26px, 4vw, 50px); }
+.workshop .ab-toolbar .title { font-size: clamp(24px, 3vw, 36px); }
+.workshop .ab-toolbar .count { font-size: 14px; }
+.workshop .ab-empty { padding: clamp(36px, 6vw, 80px) 22px; }
+.workshop .ab-empty strong { display: block; font-size: 20px; color: #f5f8ff; margin-bottom: 7px; }
+.workshop-icon { width: 82px; margin: 0 auto 18px; }
+.chat-intro { background: linear-gradient(#030d25b3, #030d25d9), url(/sky/whale.webp) center / cover; }
+.chat-center aside { background: #0c1932; }
+.chat-center aside .bg-desk-header { background: #192e54; }
+@media (max-width: 720px) {
+  .login-main { width: calc(100% - 36px); padding-top: min(45vw, 21svh); justify-content: center; }
+  .login-card h1 { font-size: 24px; margin-bottom: 20px; }
+  .login-card input, .task-page :is(input, select) { font-size: 16px; }
+  .workshop .ab-toolbar { flex-wrap: wrap; gap: 6px; }
+  .workshop .ab-toolbar .ab-btn { padding: 8px 10px; }
+  .task-page form > label { min-width: 0; }
+}

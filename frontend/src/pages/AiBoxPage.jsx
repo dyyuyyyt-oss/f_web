@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { listRoles, createRole, bulkDelete, getDevice } from '../api/aibox'
+import SkyNav from '../components/SkyNav'
 import './aibox.css'
 
 const AVATAR_CHOICES = ['◉', '🎭', '🐋', '🌊', '🔮', '🌙', '⚙️', '🕯️', '🎧', '🧿']
@@ -101,18 +102,13 @@ export default function AiBoxPage() {
   const noteText = ds.note || (device ? '等待汇报' : '未连接控制面')
 
   return (
-    <div className="ab-root">
-      <header className="ab-header">
-        <span className="dot" /> AI BOX
-        <span className="sub">角色盒子</span>
-        <span className="spacer" />
-        <button className="ab-back" onClick={() => navigate('/hall')}>← 返回大厅</button>
-      </header>
+    <div className="ab-root sky-page workshop">
+      <SkyNav />
 
       <main className="ab-main">
         <div className="ab-toolbar">
           <div>
-            <div className="title">全部角色</div>
+            <h1 className="title">角色工坊</h1>
             <div className="count">{roles.length} 个角色{manage ? ` · 已选 ${selected.length}` : ''}</div>
           </div>
           <span className="spacer" />
@@ -130,7 +126,9 @@ export default function AiBoxPage() {
           <div className="ab-empty">加载中…</div>
         ) : roles.length === 0 ? (
           <div className="ab-empty">
-            还没有角色<br />
+            <img className="workshop-icon" src="/sky/aibox.webp" alt="" />
+            <strong>还没有角色</strong>
+            <p>为设备创建角色，设定性格、声音和记忆。这里的角色与对话中心分开管理。</p>
             <button className="ab-btn primary" style={{ marginTop: 14 }} onClick={() => setShowNew(true)}>创建第一个角色</button>
           </div>
         ) : (

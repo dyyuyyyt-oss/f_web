@@ -1644,6 +1644,7 @@ document.addEventListener('keydown', e => {
 (function initBGM() {
   const KEY = 'paperlab.bgm.v1';
   const au = document.getElementById('bgmAudio');
+  if (!au) { document.getElementById('bgm')?.remove(); return; }
   const box = document.getElementById('bgm');
   const txt = document.getElementById('bgmTxt');
   const vol = document.getElementById('bgmVol');

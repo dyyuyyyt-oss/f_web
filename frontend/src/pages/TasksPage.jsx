@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import SkyNav from '../components/SkyNav'
 import { authFetch } from '../api/http'
 
 const EMPTY_FORM = { title: '', notes: '', category: '', priority: 2, due_date: '' }
@@ -125,20 +125,14 @@ export default function TasksPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-desk-bg font-desk text-desk-text">
-      <header className="flex h-14 items-center justify-between border-b border-desk-divider bg-desk-header px-4 sm:px-6">
-        <div className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-desk-green/15 text-lg">✓</span>
-          <div><h1 className="text-sm font-bold text-white">任务清单</h1><p className="text-[11px] text-desk-text-faint">个人效率工具</p></div>
-        </div>
-        <Link to="/hall" className="rounded-btn px-3 py-1.5 text-sm font-semibold text-desk-text-dim transition-colors hover:bg-desk-control hover:text-desk-text">功能大厅</Link>
-      </header>
-
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-9">
+    <div className="sky-page task-page">
+      <SkyNav />
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-12">
         <section className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-desk-green">MAKE SPACE FOR WHAT MATTERS</p>
-            <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">把下一步写下来。</h2>
-            <p className="mt-2 text-sm text-desk-text-dim">任务只对当前登录账号可见，按截止日期和优先级自动排列。</p></div>
+          <div>
+            <h1 className="text-3xl font-bold text-white sm:text-4xl">待办清单</h1>
+            <p className="mt-3 text-sm text-blue-100">仅自己可见，按截止日期和优先级排列。</p>
+          </div>
           <div className="flex gap-5 rounded-2xl border border-desk-divider bg-desk-panel px-5 py-3">
             <div><b className="block text-xl text-white">{pending.length}</b><span className="text-[11px] text-desk-text-faint">待完成</span></div>
             <div><b className="block text-xl text-desk-green">{completed}</b><span className="text-[11px] text-desk-text-faint">已完成</span></div>
@@ -148,14 +142,14 @@ export default function TasksPage() {
 
         <section className="mb-6 rounded-2xl border border-desk-divider bg-desk-panel p-4 sm:p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="font-bold text-white">{editingId ? '编辑任务' : '添加任务'}</h3>
+            <h2 className="font-bold text-white">{editingId ? '编辑任务' : '添加任务'}</h2>
             {editingId && <button type="button" onClick={resetForm} className="text-xs text-desk-text-dim hover:text-desk-text">取消编辑</button>}
           </div>
           <form onSubmit={saveTask} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
             <label className="lg:col-span-3"><span className="mb-1 block text-xs text-desk-text-dim">任务名称</span>
               <input autoFocus={false} maxLength={160} required value={form.title} onChange={(event) => setField('title', event.target.value)} placeholder="例如：整理下周的学习计划" className="w-full rounded-xl border border-desk-divider bg-desk-control px-3 py-2.5 text-sm text-desk-text outline-none placeholder:text-desk-text-faint focus:border-desk-green" />
             </label>
-            <label><span className="mb-1 block text-xs text-desk-text-dim">截止日期</span>
+            <label className="lg:col-span-2"><span className="mb-1 block text-xs text-desk-text-dim">截止日期</span>
               <input type="date" value={form.due_date} onChange={(event) => setField('due_date', event.target.value)} className="w-full rounded-xl border border-desk-divider bg-desk-control px-3 py-2.5 text-sm text-desk-text outline-none focus:border-desk-green" />
             </label>
             <label><span className="mb-1 block text-xs text-desk-text-dim">优先级</span>
@@ -166,7 +160,7 @@ export default function TasksPage() {
             <label className="lg:col-span-2"><span className="mb-1 block text-xs text-desk-text-dim">分类</span>
               <input maxLength={40} value={form.category} onChange={(event) => setField('category', event.target.value)} placeholder="学习、生活、项目…" className="w-full rounded-xl border border-desk-divider bg-desk-control px-3 py-2.5 text-sm text-desk-text outline-none placeholder:text-desk-text-faint focus:border-desk-green" />
             </label>
-            <label className="lg:col-span-4"><span className="mb-1 block text-xs text-desk-text-dim">备注（可选）</span>
+            <label className="lg:col-span-3"><span className="mb-1 block text-xs text-desk-text-dim">备注（可选）</span>
               <input maxLength={5000} value={form.notes} onChange={(event) => setField('notes', event.target.value)} placeholder="补充细节或下一步提示" className="w-full rounded-xl border border-desk-divider bg-desk-control px-3 py-2.5 text-sm text-desk-text outline-none placeholder:text-desk-text-faint focus:border-desk-green" />
             </label>
             <button disabled={saving || !form.title.trim()} className="self-end rounded-xl bg-desk-green px-4 py-2.5 text-sm font-bold text-desk-on-green transition-colors hover:bg-desk-green-hover disabled:cursor-not-allowed disabled:opacity-50">
@@ -210,8 +204,8 @@ export default function TasksPage() {
             })}</ul>
               : <div className="rounded-2xl border border-dashed border-desk-divider bg-desk-panel/60 px-5 py-12 text-center">
                 <div aria-hidden="true" className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-desk-green/10 text-2xl text-desk-green">✓</div>
-                <h3 className="mt-3 font-semibold text-desk-text">{query ? '没有匹配的任务' : filter === 'today' ? '今天没有到期任务' : filter === 'completed' ? '还没有完成的任务' : '清单很清爽'}</h3>
-                <p className="mt-1 text-sm text-desk-text-dim">{query ? '试试换个关键词。' : '从上方添加一项，给它安排一个清晰的下一步。'}</p>
+                <h3 className="mt-3 font-semibold text-desk-text">{query ? '没有匹配的任务' : filter === 'today' ? '今天没有到期任务' : filter === 'completed' ? '还没有完成的任务' : '暂无待办'}</h3>
+                <p className="mt-1 text-sm text-desk-text-dim">{query ? '试试换个关键词。' : '在上方填写任务名称，添加新的待办。'}</p>
               </div>}
         </section>
       </main>

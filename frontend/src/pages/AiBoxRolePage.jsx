@@ -74,7 +74,7 @@ export default function AiBoxRolePage() {
   if (!role) {
     return (
       <div className="ab-root">
-        <header className="ab-header"><span className="dot" /> AI BOX <span className="spacer" />
+        <header className="ab-header"><img src="/sky/aibox.webp" width="26" alt="" /> 角色工坊 <span className="spacer" />
           <button className="ab-back" onClick={() => navigate('/aibox')}>← 返回</button>
         </header>
         <main className="ab-main"><div className="ab-empty">加载中…</div></main>
@@ -255,7 +255,7 @@ export default function AiBoxRolePage() {
   return (
     <div className="ab-root">
       <header className="ab-header">
-        <span className="dot" /> AI BOX
+        <img src="/sky/aibox.webp" width="26" alt="" /> 角色工坊
         <span className="spacer" />
         <button className="ab-back" onClick={() => navigate('/aibox')}>← 返回角色列表</button>
       </header>

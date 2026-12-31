@@ -108,7 +108,7 @@ export default function GroupFormModal({ group = null, characters, config, onClo
                 </span>
               </legend>
               {characters.length === 0 ? (
-                <p className="rounded-xl bg-desk-panel-soft px-3 py-4 text-center text-sm text-desk-text-faint">还没有角色，先去「AI 对话」里创建几个吧</p>
+                <p className="rounded-xl bg-desk-panel-soft px-3 py-4 text-center text-sm text-desk-text-faint">还没有角色，请先在对话中心选择「新建单聊」创建角色。</p>
               ) : (
                 <ul className="space-y-1">
                   {characters.map((c) => {

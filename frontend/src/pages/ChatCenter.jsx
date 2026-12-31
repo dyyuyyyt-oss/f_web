@@ -157,10 +157,11 @@ export default function ChatCenter() {
     }
     if (!selected) {
       return (
-        <div className="flex h-full flex-col items-center justify-center gap-5 px-6 text-center">
+        <div className="chat-intro flex h-full flex-col items-center justify-center gap-5 px-6 text-center">
+          <img src="/sky/chat.webp" width="86" alt="" />
           <div>
-            <p className="mb-1 text-base text-desk-text-dim">选择一个会话开始聊天</p>
-            <p className="text-sm text-desk-text-faint">单聊和群聊都在左侧列表里</p>
+            <h1 className="mb-2 text-2xl font-bold">对话中心</h1>
+            <p className="text-sm text-blue-100">创建一个 AI 角色开始单聊，也可以邀请多个角色加入群聊。</p>
           </div>
           <div className="flex gap-3">
             <button
@@ -188,7 +189,7 @@ export default function ChatCenter() {
   }
 
   return (
-    <div className="flex h-full bg-desk-panel font-desk text-desk-text">
+    <div className="chat-center flex h-dvh min-h-0 bg-desk-panel font-desk text-desk-text">
       {/* 左侧会话列表 */}
       <aside
         aria-label="会话列表"
@@ -198,7 +199,7 @@ export default function ChatCenter() {
           <Link to="/hall" className="text-sm font-semibold text-desk-text-dim transition-colors hover:text-desk-text">
             ‹ 功能大厅
           </Link>
-          <span className="text-sm font-bold text-white">会话</span>
+          <span className="text-sm font-bold text-white">对话中心</span>
           <button
             type="button"
             onClick={logout}
@@ -212,7 +213,10 @@ export default function ChatCenter() {
         <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-2">
           {!loaded && <li className="px-2 py-3 text-xs text-desk-text-faint">加载中…</li>}
           {loaded && conversations.length === 0 && (
-            <li className="px-2 py-3 text-xs text-desk-text-faint">还没有会话，点下面「新建单聊」创建一个角色吧</li>
+            <li className="px-2 py-3 text-xs text-desk-text-faint">
+              {isNarrow && <img className="mx-auto mb-5 mt-16" src="/sky/chat.webp" alt="" width="72" />}
+              <p className={isNarrow ? 'text-center text-sm' : ''}>还没有会话，选择「新建单聊」创建角色。</p>
+            </li>
           )}
           {conversations.map((c) => {
             const active = c.key === selectedKey

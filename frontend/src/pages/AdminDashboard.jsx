@@ -138,7 +138,7 @@ export default function AdminDashboard() {
       <header className="flex h-14 items-center justify-between gap-3 border-b border-desk-divider bg-desk-header px-5">
         <div className="flex min-w-0 items-baseline gap-3">
           <h1 className="whitespace-nowrap text-[17px] font-bold text-white">征</h1>
-          <p className="truncate text-sm text-desk-text-dim">管理后台 · {user?.username}</p>
+          <p className="truncate text-sm text-desk-text-dim">账号管理 · {user?.username}</p>
         </div>
         <div className="flex items-center gap-2">
           <Link
