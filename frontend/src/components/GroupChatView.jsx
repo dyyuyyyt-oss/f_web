@@ -210,6 +210,7 @@ export default function GroupChatView({
   config,
   characters,
   selectedGroup,
+  hideSidebar = false,
   messages,
   inputValue,
   isLoading,
@@ -248,32 +249,39 @@ export default function GroupChatView({
 
   return (
     <div className="flex h-full bg-desk-panel text-desk-text">
-      <GroupSidebar
-        groups={groups}
-        groupsLoaded={groupsLoaded}
-        selectedGroup={selectedGroup}
-        isOpen={isSidebarOpen}
-        allowEmoji={allowEmoji}
-        onSelectGroup={onSelectGroup}
-        onOpenCreate={onOpenCreate}
-        onOpenEdit={onOpenEdit}
-        onAllowEmojiChange={onAllowEmojiChange}
-        onClose={onCloseSidebar}
-      />
+      {!hideSidebar && (
+        <GroupSidebar
+          groups={groups}
+          groupsLoaded={groupsLoaded}
+          selectedGroup={selectedGroup}
+          isOpen={isSidebarOpen}
+          allowEmoji={allowEmoji}
+          onSelectGroup={onSelectGroup}
+          onOpenCreate={onOpenCreate}
+          onOpenEdit={onOpenEdit}
+          onAllowEmojiChange={onAllowEmojiChange}
+          onClose={onCloseSidebar}
+        />
+      )}
 
       <section className="flex min-w-0 flex-1 flex-col">
         {/* 顶栏 56px：群头像（点击展开 / 收起群列表）+ 群名 + 成员头像横排 + 清 + 退出群聊 */}
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-desk-divider bg-desk-header px-2 sm:px-4">
-          <button
-            type="button"
-            onClick={onToggleSidebar}
-            className="shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-desk-accent"
-            aria-label={isSidebarOpen ? '收起群列表' : '展开群列表，切换群'}
-            aria-expanded={isSidebarOpen}
-            title="切换群"
-          >
+          {hideSidebar ? (
+            // 会话中心模式：群切换由外部列表负责，这里只展示群徽标
             <GroupBadge group={selectedGroup} />
-          </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onToggleSidebar}
+              className="shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-desk-accent"
+              aria-label={isSidebarOpen ? '收起群列表' : '展开群列表，切换群'}
+              aria-expanded={isSidebarOpen}
+              title="切换群"
+            >
+              <GroupBadge group={selectedGroup} />
+            </button>
+          )}
           <h1 className="ml-1 min-w-0 flex-1 truncate text-[17px] font-bold text-white">{selectedGroup?.name || '群聊'}</h1>
           {selectedGroup && <MemberAvatars members={selectedGroup.members} speakingId={speakingId} />}
           <IconButton label="清" title="清空群聊记录" onClick={onClear} disabled={!selectedGroup || isLoading} />

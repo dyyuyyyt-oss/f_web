@@ -274,6 +274,7 @@ export default function ChatView({
   characters,
   selectedCharacter,
   selectedCharacterId,
+  hideSidebar = false,
   messages,
   isLoading,
   inputValue,
@@ -336,33 +337,40 @@ export default function ChatView({
 
   return (
     <div className="flex h-full bg-desk-panel text-desk-text">
-      <CharacterSidebar
-        characters={characters}
-        selectedCharacter={selectedCharacter}
-        isOpen={isSidebarOpen}
-        allowEmoji={allowEmoji}
-        onSelectCharacter={onSelectCharacter}
-        onOpenEditAvatar={onOpenEditAvatar}
-        onOpenEditCharacter={onOpenEditCharacter}
-        onDeleteCharacter={onDeleteCharacter}
-        onOpenCreateCharacter={onOpenCreateCharacter}
-        onAllowEmojiChange={onAllowEmojiChange}
-        onClose={onCloseSidebar}
-      />
+      {!hideSidebar && (
+        <CharacterSidebar
+          characters={characters}
+          selectedCharacter={selectedCharacter}
+          isOpen={isSidebarOpen}
+          allowEmoji={allowEmoji}
+          onSelectCharacter={onSelectCharacter}
+          onOpenEditAvatar={onOpenEditAvatar}
+          onOpenEditCharacter={onOpenEditCharacter}
+          onDeleteCharacter={onDeleteCharacter}
+          onOpenCreateCharacter={onOpenCreateCharacter}
+          onAllowEmojiChange={onAllowEmojiChange}
+          onClose={onCloseSidebar}
+        />
+      )}
 
       <section className="flex min-w-0 flex-1 flex-col">
         {/* 顶栏 56px：头像（点击展开 / 收起角色栏）+ 角色名 + 单字按钮 + 退出 */}
         <header className="flex h-14 shrink-0 items-center gap-1 border-b border-desk-divider bg-desk-header px-2 sm:gap-2 sm:px-4">
-          <button
-            type="button"
-            onClick={onToggleSidebar}
-            className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-desk-accent"
-            aria-label={isSidebarOpen ? '收起角色栏' : '展开角色栏，切换角色'}
-            aria-expanded={isSidebarOpen}
-            title="切换角色"
-          >
+          {hideSidebar ? (
+            // 会话中心模式：角色切换由外部列表负责，这里只展示当前角色头像
             <Avatar character={selectedCharacter} />
-          </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onToggleSidebar}
+              className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-desk-accent"
+              aria-label={isSidebarOpen ? '收起角色栏' : '展开角色栏，切换角色'}
+              aria-expanded={isSidebarOpen}
+              title="切换角色"
+            >
+              <Avatar character={selectedCharacter} />
+            </button>
+          )}
           <h1 className="ml-1 min-w-0 flex-1 truncate text-[17px] font-bold text-white">
             {selectedCharacter?.name || '选择角色'}
           </h1>

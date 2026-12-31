@@ -14,15 +14,17 @@ export const FEATURES = [
     status: 'ready',
     roles: ['user', 'admin'],
   },
-  {
-    id: 'life',
-    title: '生活面板',
-    desc: '她的状态、记忆星图与生活空间',
-    icon: '🐋',
-    to: '/life',
-    status: 'ready',
-    roles: ['user', 'admin'],
-  },
+  // 生活面板入口已隐藏（隐藏但不删除）：/life 路由、LifePage.jsx、life.css 与后端接口全部保留，
+  // 直接访问 /life 仍然可用。以后想恢复，取消下面这段注释即可。
+  // {
+  //   id: 'life',
+  //   title: '生活面板',
+  //   desc: '她的状态、记忆星图与生活空间',
+  //   icon: '🐋',
+  //   to: '/life',
+  //   status: 'ready',
+  //   roles: ['user', 'admin'],
+  // },
   {
     id: 'chat',
     title: 'AI 对话',

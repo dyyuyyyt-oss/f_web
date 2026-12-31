@@ -38,14 +38,22 @@ const fromServer = (m) => ({
 
 // 群聊页的状态与请求：群列表、群聊历史、SSE（多个角色轮流发言）、停止、清空、解散。
 // 界面全部在 GroupChatView 里，这里不写样式
-export default function GroupChat() {
+//
+// 可选 props（向后兼容，旧页面不传照样工作）：
+// - hideSidebar：会话中心（ChatCenter）复用时不显示左侧群列表（群切换由外部列表负责）
+// - defaultGroupId：初始选中的群 ID。传入后进入「嵌入模式」：选中状态改为组件内部状态，
+//   不再读写地址栏 ?g= 参数（避免污染会话中心自己的路由）
+export default function GroupChat({ hideSidebar = false, defaultGroupId = null }) {
   const [groups, setGroups] = useState([])
   const [groupsLoaded, setGroupsLoaded] = useState(false)
   const [config, setConfig] = useState(DEFAULT_CONFIG)
   const [characters, setCharacters] = useState([])
   const [searchParams, setSearchParams] = useSearchParams()
-  // 当前群放在地址栏（/group?g=3）：刷新后还停在这个群
-  const selectedGroupId = Number(searchParams.get('g')) || null
+  // 嵌入模式：选中群放在组件内部状态；普通模式：当前群放在地址栏（/group?g=3），刷新后还停在这个群
+  const embedded = defaultGroupId !== null
+  const [embeddedGroupId, setEmbeddedGroupId] = useState(defaultGroupId)
+  const urlGroupId = Number(searchParams.get('g')) || null
+  const selectedGroupId = embedded ? embeddedGroupId : urlGroupId
   const [messages, setMessages] = useState([])
   const [conversationId, setConversationId] = useState(null)
   const [inputValue, setInputValue] = useState('')
@@ -61,7 +69,7 @@ export default function GroupChat() {
   const [lastStats, setLastStats] = useState(null)
   // 新建 / 编辑群弹窗：null 关闭；{ group: null } 新建；{ group } 编辑
   const [modal, setModal] = useState(null)
-  const [isSidebarOpen, setIsSidebarOpen] = useState(isWideScreen)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(!hideSidebar && isWideScreen)
   const messagesEndRef = useRef(null)
   const streamControllerRef = useRef(null)
   const userStoppedControllerRef = useRef(null)
@@ -77,7 +85,19 @@ export default function GroupChat() {
   useEffect(() => () => abortActiveStream(), [])
 
   const selectGroup = (id, { replace = false } = {}) => {
+    if (embedded) {
+      // 嵌入模式：只改内部状态，不碰地址栏
+      setEmbeddedGroupId(id ?? null)
+      return
+    }
     setSearchParams(id ? { g: String(id) } : {}, { replace })
+  }
+
+  // 嵌入模式下群列表发生变化（新建/解散）时通知外层会话中心刷新列表
+  const notifyGroupsChanged = () => {
+    if (embedded && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('confur:groups-changed'))
+    }
   }
 
   // 首次进入：群列表、群聊限制、可选角色一起拉
@@ -315,6 +335,7 @@ export default function GroupChat() {
       const remaining = groups.filter((g) => g.id !== groupId)
       setGroups(remaining)
       selectGroup(remaining[0]?.id ?? null, { replace: true })
+      notifyGroupsChanged()
     } catch (err) {
       setActionError(err.message || '退出群聊失败，请重试')
     }
@@ -324,12 +345,13 @@ export default function GroupChat() {
     setGroups((prev) => (prev.some((g) => g.id === saved.id) ? prev.map((g) => (g.id === saved.id ? saved : g)) : [saved, ...prev]))
     setModal(null)
     selectGroup(saved.id)
-    if (!isWideScreen()) setIsSidebarOpen(false)
+    notifyGroupsChanged()
+    if (!hideSidebar && !isWideScreen()) setIsSidebarOpen(false)
   }
 
   const handleSelectGroup = (id) => {
     if (id !== selectedGroupId) selectGroup(id)
-    if (!isWideScreen()) setIsSidebarOpen(false)
+    if (!hideSidebar && !isWideScreen()) setIsSidebarOpen(false)
   }
 
   return (
@@ -339,6 +361,7 @@ export default function GroupChat() {
       config={config}
       characters={characters}
       selectedGroup={selectedGroup}
+      hideSidebar={hideSidebar}
       messages={messages}
       inputValue={inputValue}
       isLoading={isLoading}

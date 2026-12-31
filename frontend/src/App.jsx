@@ -3,10 +3,9 @@ import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import LoginPage from './pages/LoginPage'
 import AdminDashboard from './pages/AdminDashboard'
-import ChatPage from './pages/ChatPage'
+import ChatCenter from './pages/ChatCenter'
 import HomePage from './pages/HomePage'
 import NeuralHomePage from './pages/NeuralHomePage'
-import GroupPage from './pages/GroupPage'
 import LifePage from './pages/LifePage'
 import AiBoxPage from './pages/AiBoxPage'
 import AiBoxRolePage from './pages/AiBoxRolePage'
@@ -33,18 +32,12 @@ function App() {
             path="/chat"
             element={
               <ProtectedRoute>
-                <ChatPage />
+                <ChatCenter />
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/group"
-            element={
-              <ProtectedRoute>
-                <GroupPage />
-              </ProtectedRoute>
-            }
-          />
+          {/* /group 旧地址自动跳转到会话中心（GroupPage.jsx 文件保留未删除） */}
+          <Route path="/group" element={<Navigate to="/chat" replace />} />
           <Route
             path="/life"
             element={

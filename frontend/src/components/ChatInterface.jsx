@@ -16,9 +16,13 @@ const isWideScreen = () => typeof window !== 'undefined' && window.matchMedia?.(
 
 // 聊天界面的状态与请求：角色列表、历史、SSE 流式回复、重新生成、清空、图片上传、表情开关。
 // 界面长什么样全部在 ChatView 里，这里不写任何样式，改界面不需要碰这个文件
-export default function ChatInterface() {
+//
+// 可选 props（向后兼容，旧页面不传照样工作）：
+// - hideSidebar：会话中心（ChatCenter）复用时不显示左侧角色栏（角色切换由外部列表负责）
+// - defaultCharacterId：加载角色列表后优先选中的角色 ID，而不是默认选第一个
+export default function ChatInterface({ hideSidebar = false, defaultCharacterId = null }) {
   const [characters, setCharacters] = useState([])
-  const [selectedCharacterId, setSelectedCharacterId] = useState(null)
+  const [selectedCharacterId, setSelectedCharacterId] = useState(defaultCharacterId)
   const [messages, setMessages] = useState([])
   const [conversationId, setConversationId] = useState(null) // 当前角色对应的会话 ID，重新生成/清空历史都要用到
   const [clearError, setClearError] = useState('')
@@ -39,8 +43,8 @@ export default function ChatInterface() {
   const [isStreaming, setIsStreaming] = useState(false)
   // 上一条回复的耗时统计，显示在底部状态栏：{ firstTokenMs, totalMs, chars, stopped }
   const [lastStats, setLastStats] = useState(null)
-  // 角色栏展开 / 收起（纯界面状态）
-  const [isSidebarOpen, setIsSidebarOpen] = useState(isWideScreen)
+  // 角色栏展开 / 收起（纯界面状态）；隐藏角色栏的模式下恒为收起
+  const [isSidebarOpen, setIsSidebarOpen] = useState(!hideSidebar && isWideScreen)
   const messagesEndRef = useRef(null)
   const fileInputRef = useRef(null)
   const navigate = useNavigate()
@@ -102,9 +106,10 @@ export default function ChatInterface() {
       try {
         const data = await getCharacters()
         setCharacters(data || [])
-        if (data && data.length > 0) {
-          setSelectedCharacterId(data[0].id)
-        }
+        // 优先保留传入的 defaultCharacterId（会话中心场景），否则默认选第一个
+        setSelectedCharacterId((prev) =>
+          prev != null && (data || []).some((c) => c.id === prev) ? prev : (data && data.length > 0 ? data[0].id : null)
+        )
       } catch (error) {
         console.error('Failed to fetch characters:', error)
       }
@@ -491,10 +496,10 @@ export default function ChatInterface() {
     )
   }
 
-  // 窄屏上选完角色自动收起角色栏，把聊天区让出来
+  // 窄屏上选完角色自动收起角色栏，把聊天区让出来（隐藏角色栏的模式下没有可收的东西）
   const handleSelectCharacter = (id) => {
     setSelectedCharacterId(id)
-    if (!isWideScreen()) setIsSidebarOpen(false)
+    if (!hideSidebar && !isWideScreen()) setIsSidebarOpen(false)
   }
 
   // 「再」可用的条件与 handleRegenerate 里的判断一致：最后一条是已有内容的 AI 回复
@@ -509,6 +514,7 @@ export default function ChatInterface() {
       characters={characters}
       selectedCharacter={selectedCharacter}
       selectedCharacterId={selectedCharacterId}
+      hideSidebar={hideSidebar}
       messages={messages}
       isLoading={isLoading}
       inputValue={inputValue}

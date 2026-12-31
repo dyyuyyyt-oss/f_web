@@ -58,27 +58,37 @@ export default function HomePage() {
   const features = visibleFeatures(user.role)
 
   return (
-    <div className="min-h-dvh bg-desk-bg font-desk text-desk-text">
-      <header className="flex h-14 items-center justify-between border-b border-desk-divider bg-desk-header px-5">
-        <Link to="/" className="whitespace-nowrap text-[17px] font-bold text-white">征</Link>
-        <button
-          type="button"
-          onClick={logout}
-          className="rounded-btn px-3 py-1.5 text-sm font-semibold text-desk-accent transition-colors hover:bg-desk-control hover:text-desk-accent-hover"
-        >
-          退出
-        </button>
-      </header>
+    <div className="relative min-h-dvh overflow-hidden bg-desk-bg font-desk text-desk-text">
+      {/* 大厅背景：极淡冷色光晕（装饰层，不响应鼠标） */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-40 left-[10%] h-[26rem] w-[26rem] rounded-full bg-cyan-400/[0.06] blur-3xl" />
+        <div className="absolute -right-28 top-[24%] h-[30rem] w-[30rem] rounded-full bg-blue-500/[0.05] blur-3xl" />
+        <div className="absolute -bottom-48 left-[30%] h-[28rem] w-[28rem] rounded-full bg-desk-purple/[0.07] blur-3xl" />
+      </div>
 
-      <main className="mx-auto max-w-5xl px-5 py-8">
-        <p className="text-xl font-bold">欢迎回来，{user.username}</p>
+      {/* 内容层压在光晕之上 */}
+      <div className="relative">
+        <header className="flex h-14 items-center justify-between border-b border-desk-divider bg-desk-header px-5">
+          <Link to="/" className="whitespace-nowrap text-[17px] font-bold text-white">征</Link>
+          <button
+            type="button"
+            onClick={logout}
+            className="rounded-btn px-3 py-1.5 text-sm font-semibold text-desk-accent transition-colors hover:bg-desk-control hover:text-desk-accent-hover"
+          >
+            退出
+          </button>
+        </header>
 
-        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature) => (
-            <FeatureCard key={feature.id} feature={feature} />
-          ))}
-        </div>
-      </main>
+        <main className="mx-auto max-w-5xl px-5 py-8">
+          <p className="text-xl font-bold">欢迎回来，{user.username}</p>
+
+          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map((feature) => (
+              <FeatureCard key={feature.id} feature={feature} />
+            ))}
+          </div>
+        </main>
+      </div>
     </div>
   )
 }

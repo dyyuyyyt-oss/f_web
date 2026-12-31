@@ -83,7 +83,7 @@ export default function CreateCharacterModal({ character = null, onClose, onSave
               type="text"
               value={form.name}
               onChange={handleChange('name')}
-              placeholder="例如：星野🌟"
+              placeholder="例如：MOSS"
               className="w-full px-3 py-2 rounded-xl border border-transparent bg-desk-control text-desk-text placeholder:text-desk-text-faint focus:border-desk-accent outline-none text-sm"
             />
           </div>

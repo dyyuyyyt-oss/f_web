@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from app.core.config import settings, DEFAULT_SECRET_KEY
 from app.db.session import init_db, close_db
-from app.models import Character, User, Conversation, Message, Task
+from app.models import User
 from app.db.session import SessionLocal
 from app.api.routes.life import ensure_tables as _ensure_life_tables
 from app.api.routes import health, chat, characters, auth, admin, image, upload, groups, life, aibox, tasks
@@ -145,8 +145,10 @@ async def root():
 # ==================== 辅助函数 ====================
 def _insert_sample_data() -> None:
     """
-    插入示例数据到数据库
-    包括示例用户、角色等
+    插入示例用户到数据库
+
+    注意：早期版本还会在这里创建默认示例角色「星野🌟」及其对话、消息，已按要求移除——
+    新用户不再有默认角色，角色全部由用户自行创建。示例用户 demo_user 保留不变。
     """
     db = SessionLocal()
 
@@ -166,48 +168,6 @@ def _insert_sample_data() -> None:
         db.commit()
         db.refresh(demo_user)
         logger.info(f"✨ 创建示例用户: {demo_user.username}")
-
-        # 创建示例角色
-        sample_character = Character(
-            name="星野🌟",
-            avatar="https://via.placeholder.com/256",
-            persona="我是一个慵懒而神秘的 AI 角色，喜欢用轻松幽默的方式与你交流。我有着对世界的热情，也对小细节很感兴趣。",
-            greeting="嘿~你来了啊，很高兴见到你呢 ✨",
-            scenario="我们在一个舒适的咖啡馆里，窗外是淅沥的雨声。",
-            example_dialogue="用户：你好！\n我：嘿~你来了啊，很高兴见到你呢 ✨\n\n用户：最近怎么样？\n我：哎呀，最近有点懒散呢，在窗边看了整个下午的雨 ☔ 你呢？",
-        )
-        db.add(sample_character)
-        db.commit()
-        db.refresh(sample_character)
-        logger.info(f"✨ 创建示例角色: {sample_character.name}")
-
-        # 创建示例对话记录
-        conversation = Conversation(
-            user_id=demo_user.id,
-            character_id=sample_character.id,
-            title="初次见面",
-        )
-        db.add(conversation)
-        db.commit()
-        db.refresh(conversation)
-        logger.info(f"✨ 创建示例对话: {conversation.title}")
-
-        # 创建示例消息
-        sample_messages = [
-            Message(
-                conversation_id=conversation.id,
-                role="user",
-                content="你好！",
-            ),
-            Message(
-                conversation_id=conversation.id,
-                role="assistant",
-                content="嘿~你来了啊，很高兴见到你呢 ✨",
-            ),
-        ]
-        db.add_all(sample_messages)
-        db.commit()
-        logger.info(f"✨ 创建示例消息 {len(sample_messages)} 条")
 
     except Exception as e:
         logger.error(f"插入示例数据失败: {e}")
