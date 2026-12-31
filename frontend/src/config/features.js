@@ -35,15 +35,6 @@ export const FEATURES = [
     roles: ['user', 'admin'],
   },
   {
-    id: 'group',
-    title: '群聊',
-    desc: '拉 2~3 个角色进群，按顺序轮流接话',
-    icon: '👥',
-    to: '/group',
-    status: 'ready',
-    roles: ['user', 'admin'],
-  },
-  {
     id: 'tasks',
     title: '任务清单',
     desc: '规划待办、设置截止日期，记录完成进度',
